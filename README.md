@@ -42,5 +42,5 @@ Verificați drepturile de utilizare pentru toate imaginile de stoc înainte de p
 
 ## Accesibilitate
 
-Fonturi: Atkinson Hyperlegible (text) și Source Serif 4 (titluri), text de bază 19 px,
+Fonturi: Atkinson Hyperlegible (text) și Figtree (titluri), text de bază 19 px,
 contrast WCAG AA, butoane de minimum 52 px, bară fixă „Anrufen / Termin buchen” pe mobil.
