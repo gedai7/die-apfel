@@ -44,3 +44,20 @@ Verificați drepturile de utilizare pentru toate imaginile de stoc înainte de p
 
 Fonturi: Atkinson Hyperlegible (text) și Figtree (titluri), text de bază 19 px,
 contrast WCAG AA, butoane de minimum 52 px, bară fixă „Anrufen / Termin buchen” pe mobil.
+
+## Aplicația de programări (`/app/`)
+
+Aplicație web instalabilă pe Android (PWA), doar pentru Daniela. Interfață în română, mesaje către clienți în germană.
+
+- **Calendar:** săptămâna cu zilele deschise, ziua cu ore libere pe care le atingi ca să adaugi o programare; avertizare la suprapuneri (cu pauza dintre clienți) și în afara programului.
+- **Programări:** client (existent sau nou), tratament cu durată și preț, stare (confirmat, efectuat, anulat, nu a venit), note.
+- **Clienți:** căutare, date de contact, note, contraindicații (apar ca avertizare la programare), istoric și total încasat.
+- **Remindere:** textul în germană gata completat; trimitere prin WhatsApp, SMS sau e-mail din telefon, apoi „Trimis”. Insigna din meniu arată câte sunt de trimis pentru azi și mâine.
+- **Google Calendar:** buton la fiecare programare + export `.ics` pentru toate.
+- **Setări:** program, tratamente, text reminder, backup/restaurare JSON.
+
+**Date:** toate datele stau doar pe telefon (localStorage); la prima pornire apar exemple de test, care se șterg cu un buton. Faceți backup regulat — notele despre sănătatea clienților sunt date sensibile (nLPD/nDSG).
+
+**Instalare:** deschideți `https://<domeniu>/app/` în Chrome pe Android → meniul ⋮ → „Instalează aplicația”. Funcționează și offline.
+
+**Etapa 2 (necesită server):** rezervare online de pe site direct în aplicație, remindere trimise complet automat, sincronizare în ambele sensuri cu Google Calendar, date sincronizate pe mai multe dispozitive.
