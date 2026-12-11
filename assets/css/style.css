@@ -56,3 +56,5 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 .tb-dot svg{stroke-width:2}
 .tb-book:hover .tb-dot,.tb-book:focus-visible .tb-dot{background:linear-gradient(180deg,#FF6A58 0%,#EC3B2E 50%,#C8261C 100%);color:#FFFFFF;transform:translateY(-1px)}
 }
+
+@media (min-width:721px){.dani-photo{position:sticky;top:120px}}
