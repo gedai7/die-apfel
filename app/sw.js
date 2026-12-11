@@ -1,6 +1,6 @@
 // Offline cache for the app shell. Data lives in localStorage on the device.
-const CACHE = 'dieapfel-termine-v1';
-const SHELL = ['./', './index.html', './app.css', './app.js', './manifest.webmanifest',
+const CACHE = 'dieapfel-termine-v2';
+const SHELL = ['./', './index.html', './app.css', './app.js', './sync.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
@@ -14,7 +14,7 @@ self.addEventListener('activate', (e) => {
 });
 
 self.addEventListener('fetch', (e) => {
-  if (e.request.method !== 'GET') return;
+  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return; // the sheet API is never cached
   e.respondWith(
     fetch(e.request)
       .then((res) => {

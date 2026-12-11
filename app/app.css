@@ -194,3 +194,8 @@ main { max-width: 760px; margin: 0 auto; padding: 16px; outline: none }
 button.busy { cursor: pointer } button.busy:hover { border-color: rgba(236,59,46,.6) }
 .shut { min-height: 52px; border-radius: 14px; border: 2px dashed rgba(236,59,46,.5); color: #FF9C90; display: flex; align-items: center; padding: 0 16px; font-weight: 700 }
 .slot time.dim { color: var(--ink2); font-size: 18px }
+
+/* sync indicator */
+.sync-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#8a9a8c;vertical-align:middle;margin-left:4px;box-shadow:0 0 0 2px rgba(0,0,0,.25)}
+.sync-dot[data-st="ok"]{background:#7fcf8b}.sync-dot[data-st="wait"]{background:#D9B65E}.sync-dot[data-st="offline"]{background:#D9B65E}.sync-dot[data-st="err"]{background:#e0574f}
+.sync-line{display:flex;align-items:center;gap:6px}

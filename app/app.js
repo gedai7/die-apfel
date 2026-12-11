@@ -68,7 +68,7 @@ const DEFAULTS = () => ({
 let db;
 function load() {
   try { const raw = localStorage.getItem(KEY); if (raw) { db = JSON.parse(raw); } } catch (e) { db = null; }
-  if (!db || !db.settings) { db = DEFAULTS(); seedDemo(); save(); }
+  if (!db || !db.settings) { db = DEFAULTS(); if (!(typeof Sync !== 'undefined' && Sync.on())) seedDemo(); rawSave(); }
   const def = DEFAULTS().settings;
   db.settings = Object.assign({}, def, db.settings);
   db.clients = db.clients || []; db.appts = db.appts || [];
@@ -81,9 +81,10 @@ function load() {
   const oldDays14 = JSON.stringify(db.settings.hours[3]) === JSON.stringify([['14:00', '18:00']]) && !db.settings.hours[1];
   if (oldDays || oldDays14) { db.settings.hours = DEFAULTS().settings.hours; if (Number(db.settings.step) === 30) db.settings.step = 60; if (Number(db.settings.buffer) === 15) db.settings.buffer = 10; migrated = true; }
   if (!db.overrides) { db.overrides = {}; migrated = true; }
-  if (migrated) save();
+  if (migrated) rawSave();
 }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { toast('Nu s-a putut salva pe acest dispozitiv.'); } }
+function rawSave() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { toast('Nu s-a putut salva pe acest dispozitiv.'); } }
+function save() { rawSave(); if (typeof Sync !== 'undefined') Sync.track(db); }
 
 function seedDemo() {
   const names = [['Anna Caduff', '+41 79 111 22 33', 'anna.caduff@example.ch', 'Rücken, Nacken nach Bürotag.', ''],
@@ -411,15 +412,29 @@ function viewSettings() {
     <div class="field"><textarea id="sTpl" style="min-height:200px" aria-label="Text reminder">${esc(s.template)}</textarea></div>
     <div class="grid2" style="margin-top:10px"><div class="field"><label for="sAddr">Adresa</label><input id="sAddr" value="${esc(s.studio.address)}"></div><div class="field"><label for="sTel">Telefon studio</label><input id="sTel" value="${esc(s.studio.phone)}"></div></div></div>
   <button type="button" class="btn-gold btn-wide" id="sSave" style="margin-bottom:14px">Salvează setările</button>
-  <div class="card"><h2>Google Calendar</h2><p>Fiecare programare are butonul „Adaugă în Google Calendar”. Pentru toate odată: exportă fișierul .ics și importă-l în Google Calendar (Setări → Import). Sincronizarea automată în ambele sensuri vine în etapa a doua, cu un server.</p>
-    <div class="row"><button type="button" class="btn-ghost btn-sm" id="icsDl">Exportă viitoarele (.ics)</button><button type="button" class="btn-ghost btn-sm" id="icsCp">Copiază .ics</button></div></div>
-  <div class="card"><h2>Copie de siguranță</h2><p>Datele (inclusiv note despre sănătatea clienților) stau doar pe acest telefon. Fă o copie săptămânal și păstreaz-o în siguranță.</p>
+  <div class="card" id="syncCard"><h2>Tabel Google și Google Calendar</h2>
+    <p>Când e conectată, aplicația ține clienții, programările și orele închise în tabelul Google „Die Apfel – Baza de date”. Programările făcute pe site apar aici, iar cele confirmate intră automat în Google Calendar. Fără internet lucrezi normal: modificările se trimit când revine conexiunea.</p>
+    <p class="sync-line"><span class="sync-dot" id="syncDot2" aria-hidden="true"></span> <strong id="syncStatus">–</strong></p>
+    ${Sync.on() ? `<div class="row"><button type="button" class="btn-gold btn-sm" id="syNow">Sincronizează acum</button><button type="button" class="btn-ghost btn-sm" id="syOff">Deconectează</button></div>`
+    : `<div class="field"><label for="syUrl">Adresa aplicației web (Apps Script)</label><input id="syUrl" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></div>
+    <div class="field" style="margin-top:10px"><label for="syTok">Cheia de acces</label><input id="syTok" type="password" autocomplete="off"></div>
+    <button type="button" class="btn-gold btn-sm" id="syGo" style="margin-top:12px">Conectează</button>`}
+    <div class="row" style="margin-top:12px"><button type="button" class="btn-ghost btn-sm" id="icsDl">Exportă viitoarele (.ics)</button><button type="button" class="btn-ghost btn-sm" id="icsCp">Copiază .ics</button></div></div>
+  <div class="card"><h2>Copie de siguranță</h2><p>Datele (inclusiv note despre sănătatea clienților) stau pe acest telefon și, dacă e conectat, în tabelul Google. Un backup din când în când nu strică.</p>
     <div class="row"><button type="button" class="btn-ghost btn-sm" id="bkDl">Descarcă backup</button><button type="button" class="btn-ghost btn-sm" id="bkCp">Copiază backup</button>
       <label class="btn-ghost btn-sm" for="bkIn" style="cursor:pointer">Restaurează din fișier</label><input id="bkIn" type="file" accept="application/json,.json" hidden></div></div>
   <div class="card"><h2>Instalare pe Android</h2><p>Deschide aplicația în Chrome pe telefon, apasă meniul ⋮ și alege „Adaugă pe ecranul de pornire” sau „Instalează aplicația”. Apoi se deschide ca o aplicație normală și merge și fără internet.</p></div>
   <button type="button" class="btn-red btn-wide" id="wipe">Șterge toate datele</button>`;
 }
 function bindSettings(v) {
+  Sync.setStatus();
+  if ($('#syGo', v)) $('#syGo', v).onclick = async () => { const u = $('#syUrl', v).value, t = $('#syTok', v).value;
+    if (!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(u.trim())) { toast('Adresa trebuie să fie de forma https://script.google.com/macros/s/…/exec'); return; }
+    if (!t.trim()) { toast('Introdu cheia de acces.'); return; }
+    $('#syGo', v).disabled = true; $('#syGo', v).textContent = 'Se conectează…';
+    if (!(await Sync.connect(u, t))) Sync.disconnect(); render(); };
+  if ($('#syNow', v)) $('#syNow', v).onclick = async () => { if (await Sync.pull(false)) toast('Sincronizat.'); };
+  if ($('#syOff', v)) $('#syOff', v).onclick = () => confirmBox('Deconectezi telefonul de tabel? Datele rămân și pe telefon, și în tabel.', 'Deconectează', () => { Sync.disconnect(); render(); });
   v.querySelectorAll('[data-hday]').forEach((cb) => cb.onchange = () => { const d = cb.dataset.hday; v.querySelectorAll(`[data-w^="${d}-"]`).forEach((x) => { x.disabled = !cb.checked; }); });
   $('#tAdd', v).onclick = () => $('#tlist', v).insertAdjacentHTML('beforeend', `<div class="trow" data-tid="${uid()}"><input placeholder="Tratament nou" aria-label="Nume tratament"><input type="number" value="50" aria-label="Durată"><input type="number" value="120" aria-label="Preț"><button type="button" data-tdel aria-label="Șterge tratamentul">×</button></div>`);
   $('#tlist', v).onclick = (e) => { const b = e.target.closest('[data-tdel]'); if (b) b.closest('.trow').remove(); };
@@ -490,6 +505,7 @@ $('#btnNew').onclick = () => apptForm(null);
 $('#btnClearDemo').onclick = () => confirmBox('Ștergi clienții și programările de test? Setările rămân.', 'Șterge exemplele', () => { const st = db.settings; db = DEFAULTS(); db.settings = st; db.demo = false; save(); toast('Exemplele au fost șterse.'); render(); });
 window.addEventListener('hashchange', () => { closeSheet(); render(); window.scrollTo(0, 0); });
 
-load(); render();
+window.DieApfel = { get db() { return db; }, toast, rawSave, render, save, setOv };
+load(); render(); Sync.setStatus(); Sync.pull(true);
 if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) { /* preview frames refuse service workers */ } }
 }
