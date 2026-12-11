@@ -25,6 +25,19 @@ const fmtDe = (s) => { const d = parseYmd(s); return `${DAYS_DE[d.getDay()]}, ${
 const STATUS = { confirmat: 'Confirmat', efectuat: 'Efectuat', anulat: 'Anulat', neprezentat: 'Nu a venit' };
 const ACTIVE = (a) => a.status === 'confirmat' || a.status === 'efectuat';
 const wins = (dateStr) => db.settings.hours[parseYmd(dateStr).getDay()] || null;
+const ovOf = (dateStr) => (db.overrides && db.overrides[dateStr]) || {};
+// every bookable start time of a day: the weekly windows in steps, minus hours Daniela closed, plus extra hours she opened
+function dayStarts(dateStr) {
+  const ov = ovOf(dateStr); if (ov.closed) return [];
+  const st = Number(db.settings.step) || 60; const out = new Set();
+  (wins(dateStr) || []).forEach(([f, to]) => { for (let m = toMin(f); m <= toMin(to); m += st) out.add(fromMin(m)); });
+  (ov.extra || []).forEach((x) => out.add(x));
+  (ov.blocked || []).forEach((x) => out.delete(x));
+  return [...out].sort();
+}
+const dayOpen = (dateStr) => dayStarts(dateStr).length > 0;
+function setOv(dateStr, fn) { db.overrides = db.overrides || {}; const o = { closed: false, blocked: [], extra: [], ...(db.overrides[dateStr] || {}) }; fn(o);
+  if (!o.closed && !o.blocked.length && !o.extra.length) delete db.overrides[dateStr]; else db.overrides[dateStr] = o; save(); }
 const winText = (w) => (w || []).map(([a, b]) => `${a}–${b}`).join(' · ');
 const inWins = (start, w) => (w || []).some(([a, b]) => toMin(start) >= toMin(a) && toMin(start) <= toMin(b));
 const isEvening = (start) => { const e = db.settings.evening || {}; return !!(e.add && e.from && toMin(start) >= toMin(e.from)); };
@@ -33,9 +46,9 @@ const priceFor = (tid, start) => { const t = treat(tid); return t ? Number(t.pri
 /* ---------- Data ---------- */
 const DEFAULTS = () => ({
   settings: {
-    hours: { 0: [['12:00', '15:00'], ['16:00', '18:00']], 1: null, 2: null, 3: [['12:00', '15:00'], ['16:00', '18:00']], 4: null, 5: null, 6: [['12:00', '15:00'], ['16:00', '18:00']] },
+    hours: { 0: null, 1: [['12:00', '15:00'], ['16:00', '18:00']], 2: [['12:00', '15:00'], ['16:00', '18:00']], 3: null, 4: [['12:00', '15:00'], ['16:00', '18:00']], 5: [['12:00', '15:00'], ['16:00', '18:00']], 6: null },
     evening: { from: '16:00', add: 20 },
-    step: 30, buffer: 15,
+    step: 60, buffer: 10,
     studio: { name: 'Die Apfel', address: 'Via Surpunt 9a, 7018 Flims', phone: '+41 76 257 82 82', therapist: 'Daniela Pipos' },
     treatments: [
       { id: 't1', name: 'Faszienmassage', dur: 75, price: 175 },
@@ -49,7 +62,7 @@ const DEFAULTS = () => ({
     ],
     template: 'Guten Tag {vorname}\n\nWir freuen uns auf Sie: {behandlung} am {datum} um {zeit} Uhr.\nDie Apfel, {adresse}\n\nFalls Sie verhindert sind, melden Sie sich bitte unter {telefon}.\n\nHerzliche Grüsse\n{therapeutin}',
   },
-  clients: [], appts: [], demo: false,
+  clients: [], appts: [], overrides: {}, demo: false,
 });
 
 let db;
@@ -63,6 +76,11 @@ function load() {
   let migrated = false;
   for (let d = 0; d < 7; d++) { const h = db.settings.hours[d]; if (Array.isArray(h) && typeof h[0] === 'string') { db.settings.hours[d] = [h]; migrated = true; } }
   if (!db.settings.evening) { db.settings.evening = { from: '16:00', add: 20 }; migrated = true; }
+  // first prototype opened Wed/Sat/Sun with 30-min steps and 15-min breaks: move it to the real schedule
+  const oldDays = JSON.stringify([0, 3, 6].map((d) => db.settings.hours[d])) === JSON.stringify([0, 3, 6].map(() => [['12:00', '15:00'], ['16:00', '18:00']])) && !db.settings.hours[1];
+  const oldDays14 = JSON.stringify(db.settings.hours[3]) === JSON.stringify([['14:00', '18:00']]) && !db.settings.hours[1];
+  if (oldDays || oldDays14) { db.settings.hours = DEFAULTS().settings.hours; if (Number(db.settings.step) === 30) db.settings.step = 60; if (Number(db.settings.buffer) === 15) db.settings.buffer = 10; migrated = true; }
+  if (!db.overrides) { db.overrides = {}; migrated = true; }
   if (migrated) save();
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { toast('Nu s-a putut salva pe acest dispozitiv.'); } }
@@ -82,9 +100,9 @@ function seedDemo() {
   const T = db.settings.treatments; const C = db.clients;
   const mk = (c, t, date, start, status) => ({ id: uid(), clientId: C[c].id, treatmentId: T[t].id, date, start, dur: T[t].dur, price: T[t].price + (toMin(start) >= 960 ? 20 : 0), status, notes: '', remindedAt: null });
   db.appts = [
-    mk(0, 0, past[1], '14:00', 'efectuat'), mk(2, 3, past[1], '15:30', 'efectuat'), mk(1, 1, past[0], '14:00', 'efectuat'), mk(5, 4, past[0], '16:00', 'neprezentat'),
-    mk(0, 5, future[0], '14:00', 'confirmat'), mk(4, 7, future[0], '15:30', 'confirmat'), mk(2, 3, future[1], '14:30', 'confirmat'),
-    mk(1, 0, future[1], '16:00', 'confirmat'), mk(3, 6, future[2], '14:00', 'confirmat'), mk(5, 4, future[2], '16:30', 'anulat'),
+    mk(0, 0, past[1], '14:00', 'efectuat'), mk(2, 3, past[1], '16:00', 'efectuat'), mk(1, 1, past[0], '13:00', 'efectuat'), mk(5, 4, past[0], '17:00', 'neprezentat'),
+    mk(0, 5, future[0], '12:00', 'confirmat'), mk(4, 0, future[0], '16:00', 'confirmat'), mk(2, 3, future[1], '13:00', 'confirmat'),
+    mk(1, 0, future[1], '17:00', 'confirmat'), mk(3, 6, future[2], '14:00', 'confirmat'), mk(5, 4, future[2], '16:00', 'anulat'),
   ];
   db.demo = true;
 }
@@ -158,36 +176,68 @@ function viewCalendar() {
   const days = [...Array(7)].map((_, i) => addDays(mon, i));
   const t = todayStr();
   const daysHtml = days.map((d) => { const s = ymd(d); const n = db.appts.filter((a) => a.date === s && a.status !== 'anulat').length;
-    return `<button type="button" class="day${db.settings.hours[d.getDay()] ? '' : ' closed'}${s === t ? ' today' : ''}" data-day="${s}" aria-pressed="${s === selDate}" aria-label="${esc(fmtRo(s))}, ${n} programări">
+    return `<button type="button" class="day${dayOpen(s) ? '' : ' closed'}${s === t ? ' today' : ''}" data-day="${s}" aria-pressed="${s === selDate}" aria-label="${esc(fmtRo(s))}, ${n} programări${dayOpen(s) ? '' : ', închis'}">
       <small>${DAYS_RO_S[d.getDay()]}</small><b>${d.getDate()}</b><span class="dots">${'<i></i>'.repeat(Math.min(n, 4))}</span></button>`; }).join('');
-  const h = db.settings.hours[sel.getDay()]; const list = dayAppts(selDate);
-  const act = list.filter(ACTIVE); const sum = act.reduce((s, a) => s + Number(a.price || 0), 0);
-  let rows = [];
-  if (h) {
-    const minDur = Math.min(...db.settings.treatments.map((x) => Number(x.dur) || 50)); const buf = Number(db.settings.buffer) || 0;
-    h.forEach(([f, to]) => {
-      for (let m = toMin(f); m <= toMin(to); m += Number(db.settings.step) || 30) {
-        const clash = act.some((a) => m < apptEnd(a) + buf && toMin(a.start) < m + minDur + buf);
-        if (!clash) rows.push({ m, free: true });
-      }
-    });
-  }
-  list.forEach((a) => rows.push({ m: toMin(a.start), a }));
-  rows.sort((x, y) => x.m - y.m || (x.free ? 1 : -1));
+  const list = dayAppts(selDate); const ov = ovOf(selDate); const base = wins(selDate);
+  const act = list.filter(ACTIVE); const sum = act.reduce((x, a) => x + Number(a.price || 0), 0);
+  const buf = Number(db.settings.buffer) || 0;
+  const durs = db.settings.treatments.map((x) => Number(x.dur) || 50); const minDur = Math.min(...durs); const maxDur = Math.max(...durs);
+  const starts = dayStarts(selDate);
+  const times = new Set(starts); (ov.blocked || []).forEach((x) => times.add(x));
+  const rows = [];
+  [...times].sort().forEach((tm) => {
+    const m = toMin(tm);
+    if ((ov.blocked || []).includes(tm) && !ov.closed) { rows.push({ m, kind: 'blocked', tm }); return; }
+    if (ov.closed) return;
+    if (act.some((a) => toMin(a.start) === m)) return; // the appointment card shows here
+    const cover = act.find((a) => toMin(a.start) < m && m < apptEnd(a) + buf);
+    if (cover) { rows.push({ m, kind: 'busy', tm, a: cover }); return; }
+    const next = act.map((a) => toMin(a.start)).filter((x) => x > m).sort((x, y) => x - y)[0];
+    const room = next === undefined ? Infinity : next - buf - m;
+    if (room < minDur) { rows.push({ m, kind: 'short', tm, room }); return; }
+    rows.push({ m, kind: 'free', tm, room, extra: (ov.extra || []).includes(tm) });
+  });
+  list.forEach((a) => rows.push({ m: toMin(a.start), kind: 'appt', a }));
+  rows.sort((x, y) => x.m - y.m || (x.kind === 'appt' ? -1 : 1));
+  const lock = (tm) => `<button type="button" class="mini" data-block="${tm}" aria-label="Închide ora ${tm}" title="Închide ora"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>`;
   const rowsHtml = rows.map((r) => {
-    if (r.free) return `<div class="slot"><time>${fromMin(r.m)}</time><button type="button" class="free" data-free="${fromMin(r.m)}">+ Liber${isEvening(fromMin(r.m)) ? ` <span class="chip st-seara">seară +CHF ${esc(db.settings.evening.add)}</span>` : ' <span class="chip st-early">Early</span>'}</button></div>`;
+    if (r.kind === 'free') {
+      const tag = isEvening(r.tm) ? `<span class="chip st-seara">seară +CHF ${esc(db.settings.evening.add)}</span>` : '<span class="chip st-early">Early</span>';
+      const lim = r.room < maxDur ? ` <span class="chip st-necunoscut">max ${r.room} min</span>` : '';
+      const ex = r.extra ? ' <span class="chip st-confirmat">oră extra</span>' : '';
+      return `<div class="slot"><time>${r.tm}</time><div class="slot-row"><button type="button" class="free" data-free="${r.tm}">+ Liber ${tag}${lim}${ex}</button>${r.extra ? `<button type="button" class="mini" data-unextra="${r.tm}" aria-label="Scoate ora extra ${r.tm}" title="Scoate ora extra">×</button>` : lock(r.tm)}</div></div>`;
+    }
+    if (r.kind === 'blocked') return `<div class="slot"><time>${r.tm}</time><div class="slot-row"><div class="shut">Închisă</div><button type="button" class="btn-ghost btn-sm" data-unblock="${r.tm}">Redeschide</button></div></div>`;
+    if (r.kind === 'busy') { const c = client(r.a.clientId) || { name: '–' }; return `<div class="slot"><time class="dim">${r.tm}</time><button type="button" class="busy" data-appt="${esc(r.a.id)}">Ocupat · ${esc(c.name)} până la ${fromMin(apptEnd(r.a))}${buf ? ` + ${buf} min pauză` : ''}</button></div>`; }
+    if (r.kind === 'short') return `<div class="slot"><time class="dim">${r.tm}</time><div class="busy">Ocupat · prea puțin timp (${Math.max(0, r.room)} min) până la următoarea programare</div></div>`;
     const a = r.a; const c = client(a.clientId) || { name: 'Client șters' }; const tr = treat(a.treatmentId) || { name: '–' };
-    return `<div class="slot"><time>${esc(a.start)}</time><button type="button" class="appt${a.status === 'anulat' ? ' cancelled' : ''}" data-appt="${esc(a.id)}">
+    const h = Math.max(1, Math.round((Number(a.dur) || 60) / (Number(db.settings.step) || 60)));
+    return `<div class="slot"><time>${esc(a.start)}</time><button type="button" class="appt${a.status === 'anulat' ? ' cancelled' : ''}" data-appt="${esc(a.id)}" style="min-height:${h > 1 ? 70 + (h - 1) * 40 : 0}px">
       <h3>${esc(c.name)}<span class="chip st-${esc(a.status)}">${esc(STATUS[a.status] || a.status)}</span></h3>
-      <div class="meta">${esc(tr.name)} · ${esc(a.start)}–${fromMin(apptEnd(a))} · CHF ${esc(a.price)}</div>
+      <div class="meta">${esc(tr.name)} · ${esc(a.start)}–${fromMin(apptEnd(a))} (${esc(a.dur)} min) · CHF ${esc(a.price)}</div>
       ${c.contra ? `<div class="meta" style="color:var(--warn)">⚠ ${esc(c.contra)}</div>` : ''}</button></div>`;
   }).join('');
+  const openNow = starts.length > 0;
+  const status = ov.closed ? 'Închisă de tine' : openNow ? `${base ? winText(base) : 'doar ore extra'} · ${act.length} programări · CHF ${sum}` : 'Închis';
+  const ctrl = `<div class="row daytools">${ov.closed ? '<button type="button" class="btn-gold btn-sm" data-dayopen>Redeschide ziua</button>' : openNow ? '<button type="button" class="btn-red btn-sm" data-dayclose>Închide toată ziua</button>' : ''}
+    ${ov.closed ? '' : '<button type="button" class="btn-ghost btn-sm" data-addextra>+ Oră suplimentară</button>'}</div>`;
   return `<div class="weekbar"><button type="button" class="icon-btn" data-week="-7" aria-label="Săptămâna trecută">‹</button>
     <h1>${MON_RO[sel.getMonth()][0].toUpperCase() + MON_RO[sel.getMonth()].slice(1)} ${sel.getFullYear()}</h1>
     <button type="button" class="icon-btn" data-week="7" aria-label="Săptămâna viitoare">›</button></div>
     <div class="days">${daysHtml}</div>
-    <div class="dayhead"><h2>${esc(fmtRo(selDate))}</h2><span>${h ? `${winText(h)} · ${act.length} programări · CHF ${sum}` : 'Închis'}${selDate !== t ? ` · <a href="#azi" data-today>Azi</a>` : ''}</span></div>
-    ${h || list.length ? `<div class="slots">${rowsHtml || '<div class="closedmsg">Nicio oră liberă.</div>'}</div>` : `<div class="closedmsg">Ziua e închisă conform programului. <button type="button" class="btn-ghost btn-sm" data-free="14:00">Adaugă totuși o programare</button></div>`}`;
+    <div class="dayhead"><h2>${esc(fmtRo(selDate))}</h2><span>${esc(status)}${selDate !== t ? ` · <a href="#azi" data-today>Azi</a>` : ''}</span></div>
+    ${ctrl}
+    ${rows.length ? `<div class="slots">${rowsHtml}</div>` : `<div class="closedmsg">${ov.closed ? 'Ai închis această zi. Programările online nu sunt posibile.' : 'Ziua e închisă conform programului.'} <button type="button" class="btn-ghost btn-sm" data-free="12:00">Adaugă totuși o programare</button></div>`}`;
+}
+
+function extraSheet() {
+  openSheet('Oră suplimentară', `<form class="form" id="xf"><p class="muted">Deschide o oră de început în plus pentru ${esc(fmtRo(selDate))}. Apare ca liberă în calendar și (după legarea la tabel) la rezervarea online.</p>
+    <div class="field"><label for="xTime">Ora de început</label><input id="xTime" type="time" step="300" value="19:00"></div>
+    <button type="submit" class="btn-gold btn-wide">Deschide ora</button></form>`, (b) => {
+    $('#xf', b).onsubmit = (e) => { e.preventDefault(); const tm = $('#xTime', b).value; if (!tm) return;
+      setOv(selDate, (o) => { o.closed = false; o.blocked = o.blocked.filter((x) => x !== tm); if (!dayStarts(selDate).includes(tm) && !o.extra.includes(tm)) o.extra.push(tm); o.extra.sort(); });
+      closeSheet(); toast(`Ora ${tm} e deschisă.`); render(); };
+  });
 }
 
 /* ---------- Appointment sheet ---------- */
@@ -242,9 +292,11 @@ function apptForm(a) {
         const buf = Number(db.settings.buffer) || 0;
         const clash = db.appts.filter((x) => x.id !== a.id && x.date === date && ACTIVE(x) && toMin(start) < apptEnd(x) + buf && toMin(x.start) < toMin(start) + dur + buf);
         clash.forEach((x) => warns.push(`Se suprapune cu ${(client(x.clientId) || {}).name || 'altă programare'} (${x.start}–${fromMin(apptEnd(x))}, cu ${buf} min pauză).`));
-        const h = wins(date);
-        if (!h) warns.push('Ziua e închisă conform programului.');
-        else if (!inWins(start, h)) warns.push(`Ora de început e în afara programului (${winText(h)}).`);
+        const st = dayStarts(date); const ov2 = ovOf(date);
+        if (ov2.closed) warns.push('Ai închis această zi.');
+        else if (!st.length) warns.push('Ziua e închisă conform programului.');
+        else if ((ov2.blocked || []).includes(start)) warns.push(`Ai închis ora ${start}.`);
+        else if (!st.includes(start) && !inWins(start, wins(date))) warns.push(`Ora de început nu e în program (${st.join(', ')}).`);
       }
       if (warns.length && !force) { msg.innerHTML = `<div class="warn">${warns.map(esc).join('<br>')}</div>`; force = true; $('#fSave', b).textContent = 'Salvează oricum'; return; }
       if (a.id) db.appts = db.appts.map((x) => (x.id === a.id ? rec : x)); else db.appts.push({ ...rec, id: uid(), remindedAt: null });
@@ -413,12 +465,20 @@ function render() {
 }
 
 document.addEventListener('click', (e) => {
-  const t = e.target.closest('[data-day],[data-week],[data-free],[data-appt],[data-client],[data-remind],[data-close],[data-today],#addClient');
+  const t = e.target.closest('[data-day],[data-week],[data-free],[data-appt],[data-client],[data-remind],[data-close],[data-today],[data-block],[data-unblock],[data-unextra],[data-dayclose],[data-dayopen],[data-addextra],#addClient');
   if (!t) return;
   if (t.matches('[data-close]')) return closeSheet();
   if (t.dataset.day) { selDate = t.dataset.day; return render(); }
   if (t.dataset.week) { selDate = ymd(addDays(parseYmd(selDate), Number(t.dataset.week))); return render(); }
   if (t.matches('[data-today]')) { e.preventDefault(); selDate = todayStr(); if (route() !== 'azi') location.hash = 'azi'; return render(); }
+  if (t.dataset.block) { const tm = t.dataset.block; setOv(selDate, (o) => { if (!o.blocked.includes(tm)) o.blocked.push(tm); }); toast(`Ora ${tm} e închisă.`); return render(); }
+  if (t.dataset.unblock) { const tm = t.dataset.unblock; setOv(selDate, (o) => { o.blocked = o.blocked.filter((x) => x !== tm); }); toast(`Ora ${tm} e redeschisă.`); return render(); }
+  if (t.dataset.unextra) { const tm = t.dataset.unextra; setOv(selDate, (o) => { o.extra = o.extra.filter((x) => x !== tm); }); toast(`Ora extra ${tm} a fost scoasă.`); return render(); }
+  if (t.matches('[data-dayclose]')) { const n = db.appts.filter((a) => a.date === selDate && a.status === 'confirmat').length;
+    const doIt = () => { setOv(selDate, (o) => { o.closed = true; }); toast('Ziua e închisă.'); render(); };
+    return n ? confirmBox(`În această zi ai ${n} programări confirmate. Ele rămân; închiderea oprește doar rezervările noi. Închizi ziua?`, 'Închide ziua', doIt) : doIt(); }
+  if (t.matches('[data-dayopen]')) { setOv(selDate, (o) => { o.closed = false; }); toast('Ziua e redeschisă.'); return render(); }
+  if (t.matches('[data-addextra]')) return extraSheet();
   if (t.dataset.free) { const T = db.settings.treatments[0]; return apptForm({ id: null, clientId: '', treatmentId: T.id, date: selDate, start: t.dataset.free, dur: T.dur, price: priceFor(T.id, t.dataset.free), status: 'confirmat', notes: '' }); }
   if (t.dataset.appt) { const a = db.appts.find((x) => x.id === t.dataset.appt); if (a) apptForm({ ...a }); return; }
   if (t.dataset.client) { const c = client(t.dataset.client); if (c) clientSheet({ ...c }); return; }

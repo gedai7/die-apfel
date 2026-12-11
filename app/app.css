@@ -181,3 +181,16 @@ main { max-width: 760px; margin: 0 auto; padding: 16px; outline: none }
   .hday { grid-template-columns: minmax(0, 1fr); padding-bottom: 8px; border-bottom: 1px solid var(--line) }
   #btnNew { padding: 8px 12px }
 }
+
+/* Day tools, occupied rows, open/close hours */
+.daytools { margin: -4px 0 14px }
+.slot-row { display: flex; gap: 8px; align-items: stretch }
+.slot-row .free, .slot-row .shut { flex: 1 }
+.mini { flex: none; width: 52px; min-height: 52px; border-radius: 14px; border: 1px solid rgba(217,182,94,.45); background: var(--bg2); color: var(--gold); cursor: pointer; font-size: 26px; display: grid; place-items: center }
+.mini svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+.mini:hover { border-color: var(--red); color: #FF8A7D }
+.busy { width: 100%; min-height: 48px; border-radius: 14px; padding: 12px 16px; text-align: left; font-size: 16px; color: var(--ink2); border: 1px solid var(--line);
+  background: repeating-linear-gradient(135deg, rgba(255,255,255,.035) 0 8px, transparent 8px 16px), #18311F }
+button.busy { cursor: pointer } button.busy:hover { border-color: rgba(236,59,46,.6) }
+.shut { min-height: 52px; border-radius: 14px; border: 2px dashed rgba(236,59,46,.5); color: #FF9C90; display: flex; align-items: center; padding: 0 16px; font-weight: 700 }
+.slot time.dim { color: var(--ink2); font-size: 18px }

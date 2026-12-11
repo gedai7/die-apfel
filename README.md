@@ -54,7 +54,8 @@ Aplicație web instalabilă pe Android (PWA), doar pentru Daniela. Interfață �
 - **Clienți:** căutare, date de contact, note, contraindicații (apar ca avertizare la programare), istoric și total încasat.
 - **Remindere:** textul în germană gata completat; trimitere prin WhatsApp, SMS sau e-mail din telefon, apoi „Trimis”. Insigna din meniu arată câte sunt de trimis pentru azi și mâine.
 - **Google Calendar:** buton la fiecare programare + export `.ics` pentru toate.
-- **Setări:** program, tratamente, text reminder, backup/restaurare JSON.
+- **Setări:** program (luni, marți, joi, vineri; Early Booking 12–15, seara 16–18 cu supliment), tratamente, text reminder, backup/restaurare JSON.
+- **Ore deschise/închise:** pe fiecare zi Daniela poate închide o oră (lacăt), toată ziua sau deschide o oră suplimentară. O programare ocupă toată durata + pauza; orele acoperite apar „Ocupat”.
 
 **Date:** toate datele stau doar pe telefon (localStorage); la prima pornire apar exemple de test, care se șterg cu un buton. Faceți backup regulat — notele despre sănătatea clienților sunt date sensibile (nLPD/nDSG).
 
