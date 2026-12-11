@@ -24,11 +24,17 @@ const fmtRo = (s) => { const d = parseYmd(s); return `${DAYS_RO[d.getDay()]}, ${
 const fmtDe = (s) => { const d = parseYmd(s); return `${DAYS_DE[d.getDay()]}, ${d.getDate()}. ${MON_DE[d.getMonth()]}`; };
 const STATUS = { confirmat: 'Confirmat', efectuat: 'Efectuat', anulat: 'Anulat', neprezentat: 'Nu a venit' };
 const ACTIVE = (a) => a.status === 'confirmat' || a.status === 'efectuat';
+const wins = (dateStr) => db.settings.hours[parseYmd(dateStr).getDay()] || null;
+const winText = (w) => (w || []).map(([a, b]) => `${a}–${b}`).join(' · ');
+const inWins = (start, w) => (w || []).some(([a, b]) => toMin(start) >= toMin(a) && toMin(start) <= toMin(b));
+const isEvening = (start) => { const e = db.settings.evening || {}; return !!(e.add && e.from && toMin(start) >= toMin(e.from)); };
+const priceFor = (tid, start) => { const t = treat(tid); return t ? Number(t.price) + (isEvening(start) ? Number(db.settings.evening.add) : 0) : 0; };
 
 /* ---------- Data ---------- */
 const DEFAULTS = () => ({
   settings: {
-    hours: { 0: ['14:00', '18:00'], 1: null, 2: null, 3: ['14:00', '18:00'], 4: null, 5: null, 6: ['14:00', '18:00'] },
+    hours: { 0: [['12:00', '15:00'], ['16:00', '18:00']], 1: null, 2: null, 3: [['12:00', '15:00'], ['16:00', '18:00']], 4: null, 5: null, 6: [['12:00', '15:00'], ['16:00', '18:00']] },
+    evening: { from: '16:00', add: 20 },
     step: 30, buffer: 15,
     studio: { name: 'Die Apfel', address: 'Via Surpunt 9a, 7018 Flims', phone: '+41 76 257 82 82', therapist: 'Daniela Pipos' },
     treatments: [
@@ -53,6 +59,11 @@ function load() {
   const def = DEFAULTS().settings;
   db.settings = Object.assign({}, def, db.settings);
   db.clients = db.clients || []; db.appts = db.appts || [];
+  // older saves stored one [from, to] pair per day; now a day holds a list of start-time windows
+  let migrated = false;
+  for (let d = 0; d < 7; d++) { const h = db.settings.hours[d]; if (Array.isArray(h) && typeof h[0] === 'string') { db.settings.hours[d] = [h]; migrated = true; } }
+  if (!db.settings.evening) { db.settings.evening = { from: '16:00', add: 20 }; migrated = true; }
+  if (migrated) save();
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { toast('Nu s-a putut salva pe acest dispozitiv.'); } }
 
@@ -69,7 +80,7 @@ function seedDemo() {
   for (let i = 0; future.length < 3 && i < 21; i++) { const d = addDays(new Date(), i); if (open(d)) future.push(ymd(d)); }
   for (let i = 1; past.length < 2 && i < 21; i++) { const d = addDays(new Date(), -i); if (open(d)) past.push(ymd(d)); }
   const T = db.settings.treatments; const C = db.clients;
-  const mk = (c, t, date, start, status) => ({ id: uid(), clientId: C[c].id, treatmentId: T[t].id, date, start, dur: T[t].dur, price: T[t].price, status, notes: '', remindedAt: null });
+  const mk = (c, t, date, start, status) => ({ id: uid(), clientId: C[c].id, treatmentId: T[t].id, date, start, dur: T[t].dur, price: T[t].price + (toMin(start) >= 960 ? 20 : 0), status, notes: '', remindedAt: null });
   db.appts = [
     mk(0, 0, past[1], '14:00', 'efectuat'), mk(2, 3, past[1], '15:30', 'efectuat'), mk(1, 1, past[0], '14:00', 'efectuat'), mk(5, 4, past[0], '16:00', 'neprezentat'),
     mk(0, 5, future[0], '14:00', 'confirmat'), mk(4, 7, future[0], '15:30', 'confirmat'), mk(2, 3, future[1], '14:30', 'confirmat'),
@@ -153,16 +164,18 @@ function viewCalendar() {
   const act = list.filter(ACTIVE); const sum = act.reduce((s, a) => s + Number(a.price || 0), 0);
   let rows = [];
   if (h) {
-    const [o, c] = h.map(toMin); const minDur = Math.min(...db.settings.treatments.map((x) => Number(x.dur) || 50)); const buf = Number(db.settings.buffer) || 0;
-    for (let m = o; m + minDur <= c; m += Number(db.settings.step) || 30) {
-      const clash = act.some((a) => m < apptEnd(a) + buf && toMin(a.start) < m + minDur + buf);
-      if (!clash) rows.push({ m, free: true });
-    }
+    const minDur = Math.min(...db.settings.treatments.map((x) => Number(x.dur) || 50)); const buf = Number(db.settings.buffer) || 0;
+    h.forEach(([f, to]) => {
+      for (let m = toMin(f); m <= toMin(to); m += Number(db.settings.step) || 30) {
+        const clash = act.some((a) => m < apptEnd(a) + buf && toMin(a.start) < m + minDur + buf);
+        if (!clash) rows.push({ m, free: true });
+      }
+    });
   }
   list.forEach((a) => rows.push({ m: toMin(a.start), a }));
   rows.sort((x, y) => x.m - y.m || (x.free ? 1 : -1));
   const rowsHtml = rows.map((r) => {
-    if (r.free) return `<div class="slot"><time>${fromMin(r.m)}</time><button type="button" class="free" data-free="${fromMin(r.m)}">+ Liber – adaugă programare</button></div>`;
+    if (r.free) return `<div class="slot"><time>${fromMin(r.m)}</time><button type="button" class="free" data-free="${fromMin(r.m)}">+ Liber${isEvening(fromMin(r.m)) ? ` <span class="chip st-seara">seară +CHF ${esc(db.settings.evening.add)}</span>` : ' <span class="chip st-early">Early</span>'}</button></div>`;
     const a = r.a; const c = client(a.clientId) || { name: 'Client șters' }; const tr = treat(a.treatmentId) || { name: '–' };
     return `<div class="slot"><time>${esc(a.start)}</time><button type="button" class="appt${a.status === 'anulat' ? ' cancelled' : ''}" data-appt="${esc(a.id)}">
       <h3>${esc(c.name)}<span class="chip st-${esc(a.status)}">${esc(STATUS[a.status] || a.status)}</span></h3>
@@ -173,14 +186,14 @@ function viewCalendar() {
     <h1>${MON_RO[sel.getMonth()][0].toUpperCase() + MON_RO[sel.getMonth()].slice(1)} ${sel.getFullYear()}</h1>
     <button type="button" class="icon-btn" data-week="7" aria-label="Săptămâna viitoare">›</button></div>
     <div class="days">${daysHtml}</div>
-    <div class="dayhead"><h2>${esc(fmtRo(selDate))}</h2><span>${h ? `${h[0]}–${h[1]} · ${act.length} programări · CHF ${sum}` : 'Închis'}${selDate !== t ? ` · <a href="#azi" data-today>Azi</a>` : ''}</span></div>
+    <div class="dayhead"><h2>${esc(fmtRo(selDate))}</h2><span>${h ? `${winText(h)} · ${act.length} programări · CHF ${sum}` : 'Închis'}${selDate !== t ? ` · <a href="#azi" data-today>Azi</a>` : ''}</span></div>
     ${h || list.length ? `<div class="slots">${rowsHtml || '<div class="closedmsg">Nicio oră liberă.</div>'}</div>` : `<div class="closedmsg">Ziua e închisă conform programului. <button type="button" class="btn-ghost btn-sm" data-free="14:00">Adaugă totuși o programare</button></div>`}`;
 }
 
 /* ---------- Appointment sheet ---------- */
 function apptForm(a) {
   const isNew = !a; const T = db.settings.treatments;
-  a = a || { id: null, clientId: '', treatmentId: T[0] && T[0].id, date: selDate, start: '14:00', dur: T[0] ? T[0].dur : 50, price: T[0] ? T[0].price : 0, status: 'confirmat', notes: '' };
+  a = a || { id: null, clientId: '', treatmentId: T[0] && T[0].id, date: selDate, start: '12:00', dur: T[0] ? T[0].dur : 50, price: T[0] ? priceFor(T[0].id, '12:00') : 0, status: 'confirmat', notes: '' };
   const cl = [...db.clients].sort((x, y) => x.name.localeCompare(y.name));
   const c = client(a.clientId);
   openSheet(isNew ? 'Programare nouă' : 'Programare', `
@@ -194,6 +207,7 @@ function apptForm(a) {
       <div class="field"><label for="fStart">Ora</label><input id="fStart" type="time" step="300" value="${esc(a.start)}"></div></div>
     <div class="grid2"><div class="field"><label for="fDur">Durată (min)</label><input id="fDur" type="number" min="10" step="5" inputmode="numeric" value="${esc(a.dur)}"></div>
       <div class="field"><label for="fPrice">Preț (CHF)</label><input id="fPrice" type="number" min="0" step="5" inputmode="numeric" value="${esc(a.price)}"></div></div>
+    <div class="muted" id="fHint"></div>
     <div class="field"><label for="fStatus">Stare</label><select id="fStatus">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}"${k === a.status ? ' selected' : ''}>${v}</option>`).join('')}</select></div>
     <div class="field"><label for="fNotes">Note pentru această ședință</label><textarea id="fNotes">${esc(a.notes)}</textarea></div>
     <div id="fMsg"></div>
@@ -205,7 +219,10 @@ function apptForm(a) {
     let force = false;
     const sel = $('#fClient', b);
     sel.onchange = () => { $('#newC', b).hidden = sel.value !== '__new'; if (sel.value === '__new') $('#fNName', b).focus(); };
-    $('#fTreat', b).onchange = () => { const t = treat($('#fTreat', b).value); if (t) { $('#fDur', b).value = t.dur; $('#fPrice', b).value = t.price; } };
+    const hint = () => { const st = $('#fStart', b).value; $('#fHint', b).textContent = st && isEvening(st) ? `Programare de seară: preț inclusiv +CHF ${db.settings.evening.add}.` : 'Early Booking: preț normal.'; };
+    const reprice = () => { const t = treat($('#fTreat', b).value); const st = $('#fStart', b).value; if (t && st) $('#fPrice', b).value = priceFor(t.id, st); hint(); };
+    $('#fTreat', b).onchange = () => { const t = treat($('#fTreat', b).value); if (t) $('#fDur', b).value = t.dur; reprice(); };
+    $('#fStart', b).addEventListener('change', reprice); hint();
     b.querySelectorAll('input,select').forEach((el) => el.addEventListener('input', () => { force = false; $('#fSave', b).textContent = 'Salvează'; $('#fMsg', b).innerHTML = ''; }));
     $('#af', b).onsubmit = (e) => {
       e.preventDefault();
@@ -225,9 +242,9 @@ function apptForm(a) {
         const buf = Number(db.settings.buffer) || 0;
         const clash = db.appts.filter((x) => x.id !== a.id && x.date === date && ACTIVE(x) && toMin(start) < apptEnd(x) + buf && toMin(x.start) < toMin(start) + dur + buf);
         clash.forEach((x) => warns.push(`Se suprapune cu ${(client(x.clientId) || {}).name || 'altă programare'} (${x.start}–${fromMin(apptEnd(x))}, cu ${buf} min pauză).`));
-        const h = db.settings.hours[parseYmd(date).getDay()];
+        const h = wins(date);
         if (!h) warns.push('Ziua e închisă conform programului.');
-        else if (toMin(start) < toMin(h[0]) || toMin(start) + dur > toMin(h[1])) warns.push(`E în afara programului (${h[0]}–${h[1]}).`);
+        else if (!inWins(start, h)) warns.push(`Ora de început e în afara programului (${winText(h)}).`);
       }
       if (warns.length && !force) { msg.innerHTML = `<div class="warn">${warns.map(esc).join('<br>')}</div>`; force = true; $('#fSave', b).textContent = 'Salvează oricum'; return; }
       if (a.id) db.appts = db.appts.map((x) => (x.id === a.id ? rec : x)); else db.appts.push({ ...rec, id: uid(), remindedAt: null });
@@ -278,7 +295,7 @@ function clientSheet(c) {
       if (c.id) db.clients = db.clients.map((x) => (x.id === c.id ? rec : x)); else db.clients.push({ ...rec, id: uid(), created: todayStr() });
       save(); closeSheet(); toast('Client salvat.'); render(); };
     if (!isNew) {
-      $('#cBook', b).onclick = () => apptForm({ id: null, clientId: c.id, treatmentId: db.settings.treatments[0].id, date: selDate, start: '14:00', dur: db.settings.treatments[0].dur, price: db.settings.treatments[0].price, status: 'confirmat', notes: '' });
+      $('#cBook', b).onclick = () => apptForm({ id: null, clientId: c.id, treatmentId: db.settings.treatments[0].id, date: selDate, start: '12:00', dur: db.settings.treatments[0].dur, price: priceFor(db.settings.treatments[0].id, '12:00'), status: 'confirmat', notes: '' });
       $('#cDel', b).onclick = () => confirmBox(`Ștergi clientul ${c.name} și toate cele ${hist.length} programări ale lui? Nu se poate anula.`, 'Șterge tot', () => {
         db.clients = db.clients.filter((x) => x.id !== c.id); db.appts = db.appts.filter((a) => a.clientId !== c.id); save(); toast('Client șters.'); render(); });
     }
@@ -326,9 +343,14 @@ function reminderSheet(a) {
 function viewSettings() {
   const s = db.settings; const order = [1, 2, 3, 4, 5, 6, 0];
   return `<h1 class="section-title">Setări</h1>
-  <div class="card"><h2>Program</h2><p>Zilele bifate apar ca deschise în calendar.</p>
-    <div class="hours">${order.map((d) => { const h = s.hours[d]; return `<label><input type="checkbox" data-hday="${d}"${h ? ' checked' : ''}> ${DAYS_RO[d]}</label>
-      <input type="time" data-hfrom="${d}" value="${esc(h ? h[0] : '14:00')}" aria-label="${DAYS_RO[d]} de la"${h ? '' : ' disabled'}><input type="time" data-hto="${d}" value="${esc(h ? h[1] : '18:00')}" aria-label="${DAYS_RO[d]} până la"${h ? '' : ' disabled'}>`; }).join('')}</div>
+  <div class="card"><h2>Program și prețuri</h2><p>Zilele bifate apar ca deschise în calendar.</p>
+    <div class="hours">${order.map((d) => { const h = s.hours[d] || []; const w1 = h[0] || ['12:00', '15:00']; const w2 = h[1] || ['', '']; const off = h.length ? '' : ' disabled';
+      return `<div class="hday"><label><input type="checkbox" data-hday="${d}"${h.length ? ' checked' : ''}> ${DAYS_RO[d]}</label>
+      <div class="hwin"><input type="time" data-w="${d}-0-0" value="${esc(w1[0])}" aria-label="${DAYS_RO[d]}, interval 1 de la"${off}><span>–</span><input type="time" data-w="${d}-0-1" value="${esc(w1[1])}" aria-label="${DAYS_RO[d]}, interval 1 până la"${off}></div>
+      <div class="hwin"><input type="time" data-w="${d}-1-0" value="${esc(w2[0])}" aria-label="${DAYS_RO[d]}, interval 2 de la"${off}><span>–</span><input type="time" data-w="${d}-1-1" value="${esc(w2[1])}" aria-label="${DAYS_RO[d]}, interval 2 până la"${off}></div></div>`; }).join('')}</div>
+    <p style="margin-top:10px">Intervalele sunt orele de <b>început</b> permise. Al doilea interval e opțional.</p>
+    <div class="grid2"><div class="field"><label for="sEveFrom">Supliment seară de la</label><input id="sEveFrom" type="time" value="${esc((s.evening || {}).from || '16:00')}"></div>
+      <div class="field"><label for="sEveAdd">Supliment seară (CHF)</label><input id="sEveAdd" type="number" min="0" step="5" value="${esc((s.evening || {}).add ?? 20)}"></div></div>
     <div class="grid2" style="margin-top:12px"><div class="field"><label for="sStep">Interval calendar (min)</label><input id="sStep" type="number" min="5" step="5" value="${esc(s.step)}"></div>
       <div class="field"><label for="sBuf">Pauză între clienți (min)</label><input id="sBuf" type="number" min="0" step="5" value="${esc(s.buffer)}"></div></div></div>
   <div class="card"><h2>Tratamente</h2><p>Pe fiecare rând: numele, apoi durata în minute și prețul în CHF.</p><div id="tlist">${s.treatments.map((t) => `<div class="trow" data-tid="${esc(t.id)}"><input value="${esc(t.name)}" aria-label="Nume tratament"><input type="number" value="${esc(t.dur)}" aria-label="Durată (min)" title="Durată (min)"><input type="number" value="${esc(t.price)}" aria-label="Preț (CHF)" title="Preț (CHF)"><button type="button" data-tdel aria-label="Șterge tratamentul">×</button></div>`).join('')}</div>
@@ -346,16 +368,20 @@ function viewSettings() {
   <button type="button" class="btn-red btn-wide" id="wipe">Șterge toate datele</button>`;
 }
 function bindSettings(v) {
-  v.querySelectorAll('[data-hday]').forEach((cb) => cb.onchange = () => { const d = cb.dataset.hday; v.querySelector(`[data-hfrom="${d}"]`).disabled = !cb.checked; v.querySelector(`[data-hto="${d}"]`).disabled = !cb.checked; });
+  v.querySelectorAll('[data-hday]').forEach((cb) => cb.onchange = () => { const d = cb.dataset.hday; v.querySelectorAll(`[data-w^="${d}-"]`).forEach((x) => { x.disabled = !cb.checked; }); });
   $('#tAdd', v).onclick = () => $('#tlist', v).insertAdjacentHTML('beforeend', `<div class="trow" data-tid="${uid()}"><input placeholder="Tratament nou" aria-label="Nume tratament"><input type="number" value="50" aria-label="Durată"><input type="number" value="120" aria-label="Preț"><button type="button" data-tdel aria-label="Șterge tratamentul">×</button></div>`);
   $('#tlist', v).onclick = (e) => { const b = e.target.closest('[data-tdel]'); if (b) b.closest('.trow').remove(); };
   $('#sSave', v).onclick = () => {
     const s = db.settings; const hours = {};
-    for (let d = 0; d < 7; d++) { const on = v.querySelector(`[data-hday="${d}"]`).checked; const f = v.querySelector(`[data-hfrom="${d}"]`).value; const t = v.querySelector(`[data-hto="${d}"]`).value;
-      if (on && f && t && toMin(t) <= toMin(f)) { toast(`${DAYS_RO[d]}: ora de final e înaintea celei de început.`); return; } hours[d] = on && f && t ? [f, t] : null; }
+    for (let d = 0; d < 7; d++) {
+      if (!v.querySelector(`[data-hday="${d}"]`).checked) { hours[d] = null; continue; }
+      const w = [0, 1].map((k) => [v.querySelector(`[data-w="${d}-${k}-0"]`).value, v.querySelector(`[data-w="${d}-${k}-1"]`).value]).filter(([a, b]) => a && b);
+      if (w.some(([a, b]) => toMin(b) < toMin(a))) { toast(`${DAYS_RO[d]}: un interval se termină înainte să înceapă.`); return; }
+      hours[d] = w.length ? w : null;
+    }
     const tr = [...v.querySelectorAll('.trow')].map((r) => { const i = r.querySelectorAll('input'); return { id: r.dataset.tid, name: i[0].value.trim(), dur: Number(i[1].value) || 50, price: Number(i[2].value) || 0 }; }).filter((t) => t.name);
     if (!tr.length) { toast('Păstrează cel puțin un tratament.'); return; }
-    Object.assign(s, { hours, treatments: tr, step: Math.max(5, Number($('#sStep', v).value) || 30), buffer: Math.max(0, Number($('#sBuf', v).value) || 0), template: $('#sTpl', v).value });
+    Object.assign(s, { hours, treatments: tr, step: Math.max(5, Number($('#sStep', v).value) || 30), buffer: Math.max(0, Number($('#sBuf', v).value) || 0), template: $('#sTpl', v).value, evening: { from: $('#sEveFrom', v).value || '16:00', add: Math.max(0, Number($('#sEveAdd', v).value) || 0) } });
     s.studio = { ...s.studio, address: $('#sAddr', v).value.trim(), phone: $('#sTel', v).value.trim() };
     save(); toast('Setări salvate.'); render();
   };
@@ -393,7 +419,7 @@ document.addEventListener('click', (e) => {
   if (t.dataset.day) { selDate = t.dataset.day; return render(); }
   if (t.dataset.week) { selDate = ymd(addDays(parseYmd(selDate), Number(t.dataset.week))); return render(); }
   if (t.matches('[data-today]')) { e.preventDefault(); selDate = todayStr(); if (route() !== 'azi') location.hash = 'azi'; return render(); }
-  if (t.dataset.free) { const T = db.settings.treatments[0]; return apptForm({ id: null, clientId: '', treatmentId: T.id, date: selDate, start: t.dataset.free, dur: T.dur, price: T.price, status: 'confirmat', notes: '' }); }
+  if (t.dataset.free) { const T = db.settings.treatments[0]; return apptForm({ id: null, clientId: '', treatmentId: T.id, date: selDate, start: t.dataset.free, dur: T.dur, price: priceFor(T.id, t.dataset.free), status: 'confirmat', notes: '' }); }
   if (t.dataset.appt) { const a = db.appts.find((x) => x.id === t.dataset.appt); if (a) apptForm({ ...a }); return; }
   if (t.dataset.client) { const c = client(t.dataset.client); if (c) clientSheet({ ...c }); return; }
   if (t.dataset.remind) { const a = db.appts.find((x) => x.id === t.dataset.remind); if (a) reminderSheet({ ...a }); return; }

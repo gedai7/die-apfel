@@ -115,6 +115,9 @@ main { max-width: 760px; margin: 0 auto; padding: 16px; outline: none }
 .chip { display: inline-block; font-size: 14px; font-weight: 700; padding: 2px 10px; border-radius: 999px; margin-left: 6px; vertical-align: 2px; white-space: nowrap }
 .st-confirmat { background: rgba(217,182,94,.18); color: var(--gold) }
 .st-efectuat { background: rgba(143,211,163,.16); color: var(--ok) }
+.st-early { background: rgba(143,179,154,.18); color: #BFE0C9 }
+.st-seara { background: rgba(236,59,46,.16); color: #FF9C90 }
+.st-necunoscut { background: rgba(169,194,176,.15); color: var(--ink2) }
 .st-anulat, .st-neprezentat { background: rgba(236,59,46,.18); color: #FF8A7D }
 .closedmsg { padding: 22px; border-radius: 16px; background: var(--bg2); text-align: center; color: var(--ink2) }
 
@@ -144,10 +147,14 @@ main { max-width: 760px; margin: 0 auto; padding: 16px; outline: none }
 .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px }
 .warn { padding: 10px 14px; border-radius: 12px; background: rgba(240,195,106,.12); border: 1px solid rgba(240,195,106,.45); color: var(--warn); font-size: 16px }
 .err { padding: 10px 14px; border-radius: 12px; background: rgba(236,59,46,.14); border: 1px solid rgba(236,59,46,.55); color: #FF9C90; font-size: 16px }
-.hours { display: grid; grid-template-columns: 110px minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: center }
+.hours { display: flex; flex-direction: column; gap: 10px }
+.hday { display: grid; grid-template-columns: 124px minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: center }
+.hwin { display: flex; gap: 4px; align-items: center }
+.hwin span { color: var(--ink2) }
 .hours label { font-size: 16px; display: flex; gap: 8px; align-items: center }
 .hours input[type=checkbox] { flex: none; width: 24px; height: 24px; accent-color: #D9B65E }
-.hours input[type=time] { min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--deep); padding: 4px 8px; width: 100% }
+.hours input[type=time] { min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--deep); padding: 4px 6px; width: 100%; min-width: 0 }
+.hours input:disabled { opacity: .45 }
 .trow { display: grid; grid-template-columns: minmax(0, 1fr) 80px 90px 44px; gap: 8px; margin-bottom: 8px }
 @media (max-width: 560px) { .trow { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px; padding-bottom: 10px; border-bottom: 1px solid var(--line) } .trow input:first-child { grid-column: 1 / -1 } }
 .trow input { min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--deep); padding: 4px 10px; width: 100% }
@@ -171,6 +178,6 @@ main { max-width: 760px; margin: 0 auto; padding: 16px; outline: none }
 @media (max-width: 420px) {
   .slot { grid-template-columns: 62px minmax(0, 1fr) } .slot time { font-size: 19px }
   .day { min-height: 64px } .day b { font-size: 19px } .day small { font-size: 12px }
-  .hours { grid-template-columns: 124px minmax(0, 1fr) minmax(0, 1fr); gap: 6px } .hours label { font-size: 15px; gap: 6px }
+  .hday { grid-template-columns: minmax(0, 1fr); padding-bottom: 8px; border-bottom: 1px solid var(--line) }
   #btnNew { padding: 8px 12px }
 }
