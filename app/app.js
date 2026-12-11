@@ -416,7 +416,7 @@ function viewSettings() {
     <p>Când e conectată, aplicația ține clienții, programările și orele închise în tabelul Google „Die Apfel – Baza de date”. Programările făcute pe site apar aici, iar cele confirmate intră automat în Google Calendar. Fără internet lucrezi normal: modificările se trimit când revine conexiunea.</p>
     <p class="sync-line"><span class="sync-dot" id="syncDot2" aria-hidden="true"></span> <strong id="syncStatus">–</strong></p>
     ${Sync.on() ? `<div class="row"><button type="button" class="btn-gold btn-sm" id="syNow">Sincronizează acum</button><button type="button" class="btn-ghost btn-sm" id="syOff">Deconectează</button></div>`
-    : `<div class="field"><label for="syUrl">Adresa aplicației web (Apps Script)</label><input id="syUrl" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></div>
+    : `<div class="field"><label for="syUrl">Adresa aplicației web (Apps Script)</label><input id="syUrl" type="url" inputmode="url" value="https://script.google.com/macros/s/AKfycbzfNxMNIuqqxsGj645JDpyEF-WsW-bmIfvC18pIQKQGfA7uhrYPp_FscKrG6uZI8s4a8w/exec" autocomplete="off"></div>
     <div class="field" style="margin-top:10px"><label for="syTok">Cheia de acces</label><input id="syTok" type="password" autocomplete="off"></div>
     <button type="button" class="btn-gold btn-sm" id="syGo" style="margin-top:12px">Conectează</button>`}
     <div class="row" style="margin-top:12px"><button type="button" class="btn-ghost btn-sm" id="icsDl">Exportă viitoarele (.ics)</button><button type="button" class="btn-ghost btn-sm" id="icsCp">Copiază .ics</button></div></div>
