@@ -37,6 +37,7 @@ function doPost(e) {
   const lock = LockService.getScriptLock();
   try {
     lock.waitLock(20000);
+    clearAvail_();
     if (b.action === 'book') return json(book(b));
     auth(b.token);
     switch (b.action) {
@@ -164,19 +165,29 @@ function dayStarts(ymd, S, ex) {
 function priceFor(t, time, S) { return Number(t.price) + (S.evening.add && toMin(time) >= toMin(S.evening.from) ? S.evening.add : 0); }
 
 function availability(from, days, treatmentId) {
+  const key = ['av', from || '', days, treatmentId || ''].join('|');
+  const cache = CacheService.getScriptCache(); const hit = cache.get(key);
+  if (hit) return JSON.parse(hit);
+  const res = availability_(from, days, treatmentId);
+  try { cache.put(key, JSON.stringify(res), 120); remember_(key); } catch (x) { /* too big to cache */ }
+  return res;
+}
+function remember_(key) { const c = CacheService.getScriptCache(); const k = JSON.parse(c.get('avkeys') || '[]'); if (k.indexOf(key) < 0) k.push(key); c.put('avkeys', JSON.stringify(k.slice(-200)), 600); }
+function clearAvail_() { const c = CacheService.getScriptCache(); const k = JSON.parse(c.get('avkeys') || '[]'); if (k.length) c.removeAll(k); c.remove('avkeys'); }
+function availability_(from, days, treatmentId) {
   const S = settings(); const ex = exceptions();
   const t = S.treatments.find((x) => x.id === treatmentId) || S.treatments[0];
   const appts = readTable(SH.appts, A_COLS).map(apptOut).filter((a) => ACTIVE.indexOf(a.status) >= 0);
   const start = /^\d{4}-\d{2}-\d{2}$/.test(from || '') && from > today() ? from : today();
-  const nowMs = Date.now(); const leadMs = S.leadHours * 3600000;
+  // earliest bookable moment as a local 'yyyy-MM-dd HH:mm' string: plain string comparison, no date parsing per slot
+  const earliest = Utilities.formatDate(new Date(Date.now() + S.leadHours * 3600000), TZ, 'yyyy-MM-dd HH:mm');
   const out = [];
   for (let i = 0; i < Math.min(days, 60); i++) {
     const d = addDays(start, i);
     const busy = appts.filter((a) => a.date === d);
     const slots = dayStarts(d, S, ex).filter((tm) => {
       const s = toMin(tm); const e = s + t.dur;
-      const at = Utilities.parseDate(d + ' ' + tm, TZ, 'yyyy-MM-dd HH:mm').getTime();
-      if (at - nowMs < leadMs) return false;
+      if (d + ' ' + tm < earliest) return false;
       return !busy.some((a) => s < toMin(a.start) + a.dur + S.buffer && toMin(a.start) < e + S.buffer);
     }).map((tm) => ({ time: tm, price: priceFor(t, tm, S), evening: S.evening.add > 0 && toMin(tm) >= toMin(S.evening.from) }));
     out.push({ date: d, slots });
@@ -192,7 +203,7 @@ function book(b) {
   if (!name || (!phone && !email)) return { ok: false, error: 'Bitte Name und Telefon oder E-Mail angeben.' };
   if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { ok: false, error: 'Bitte eine gültige E-Mail-Adresse angeben.' };
   const date = cleanDate(b.date); const time = cleanTime(b.time);
-  const av = availability(date, 1, b.treatmentId);
+  const av = availability_(date, 1, b.treatmentId);
   const day = av.days[0];
   if (!day || day.date !== date || !day.slots.some((s) => s.time === time)) return { ok: false, error: 'Dieser Termin ist leider nicht mehr frei. Bitte wählen Sie eine andere Zeit.' };
   const S = settings(); const t = av.treatment;
