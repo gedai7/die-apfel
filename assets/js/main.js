@@ -1,15 +1,21 @@
-// Mobile menu (hamburger)
+// Highlights the section in view in the top menu and the bottom tab bar.
 (function () {
-  var btn = document.querySelector('.burger');
-  var nav = document.getElementById('hauptmenu');
-  if (!btn || !nav) return;
-  function setOpen(open) {
-    nav.classList.toggle('open', open);
-    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    btn.setAttribute('aria-label', open ? 'Menü schliessen' : 'Menü öffnen');
+  var links = Array.prototype.slice.call(document.querySelectorAll('[data-sec]'));
+  var ids = ['behandlungen', 'rituale', 'daniela', 'buchen', 'gutscheine', 'kontakt'];
+  var secs = ids.map(function (id) { return document.getElementById(id); }).filter(Boolean);
+  if (!links.length || !secs.length || !('IntersectionObserver' in window)) return;
+  function mark(id) {
+    links.forEach(function (a) {
+      var on = a.getAttribute('data-sec') === id || (id === 'gutscheine' && a.getAttribute('data-sec') === 'buchen' && a.closest('.tabbar'));
+      a.classList.toggle('active', !!on);
+      if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    });
   }
-  btn.addEventListener('click', function () { setOpen(!nav.classList.contains('open')); });
-  nav.addEventListener('click', function (e) { if (e.target.closest('a')) setOpen(false); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
-  window.matchMedia('(min-width: 721px)').addEventListener('change', function (m) { if (m.matches) setOpen(false); });
+  var visible = {};
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { visible[e.target.id] = e.isIntersecting; });
+    var cur = ids.filter(function (id) { return visible[id]; })[0] || '';
+    mark(cur);
+  }, { rootMargin: '-40% 0px -50% 0px' });
+  secs.forEach(function (s) { io.observe(s); });
 })();

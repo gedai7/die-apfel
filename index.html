@@ -18,7 +18,7 @@
 {"@context":"https://schema.org","@type":"HealthAndBeautyBusiness","name":"Die Apfel – Massage by Daniela Pipos","telephone":"+41762578282","address":{"@type":"PostalAddress","streetAddress":"Via Surpunt 9A","postalCode":"7018","addressLocality":"Flims Waldhaus","addressCountry":"CH"},"geo":{"@type":"GeoCoordinates","latitude":46.8323149,"longitude":9.2908569},"hasMap":"https://maps.app.goo.gl/38zQhLts6aLVzD2X7","url":"https://dieapfel.com/","openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Wednesday","Saturday","Sunday"],"opens":"12:00","closes":"19:00"}]}
 </script>
 </head>
-<body>
+<body id="top">
 <div style="width: 100%; background: radial-gradient(ellipse 80% 40% at 50% 0%, #1C3628 0%, #15291F 60%); color: #CFE0D3; font-family: 'Atkinson Hyperlegible', Verdana, sans-serif; font-size: 19px; line-height: 1.7">
 
 <!-- Top bar -->
@@ -36,9 +36,9 @@
 </div>
 
 <!-- Nav -->
-<header style="background: rgba(21, 41, 31, 0.96); border-bottom: 1px solid #2F5240">
-<div style="max-width: 1240px; margin: 0 auto; padding: 18px 24px; display: flex; flex-wrap: wrap; gap: 14px 40px; align-items: center; justify-content: space-between">
-<a href="#" style="display: flex; align-items: center; gap: 14px; color: #FFFFFF; text-decoration: none">
+<header class="site-head" style="background: rgba(21, 41, 31, 0.96); border-bottom: 1px solid #2F5240">
+<div class="head-in" style="max-width: 1240px; margin: 0 auto; padding: 18px 24px; display: flex; flex-wrap: wrap; gap: 14px 40px; align-items: center; justify-content: space-between">
+<a href="#top" class="logo" style="display: flex; align-items: center; gap: 14px; color: #FFFFFF; text-decoration: none">
 <svg width="32" height="36" viewBox="0 0 30 34" fill="none" stroke="#D9B65E" stroke-width="1.8" aria-hidden="true"><path d="M15 9c-3-2.5-9-2-11 3.5-2 5.6 1.5 15 6 18 2 1.3 3.3.5 5 .5s3 .8 5-.5c4.5-3 8-12.4 6-18C24 7 18 6.5 15 9z"/><path d="M15 9c0-3 1-5.5 3.5-7"/><path d="M16 5.5c2.5-1.5 5.5-1 7 .5-2 1.5-5 1.5-7-.5z"/></svg>
 <span style="display: flex; flex-direction: column; line-height: 1.15">
 <span style="font-family: 'Figtree', 'Atkinson Hyperlegible', sans-serif; font-size: 30px; font-weight: 700; letter-spacing: -0.01em">Die Apfel</span>
@@ -46,13 +46,13 @@
 </span>
 </a>
 <nav class="nav" id="hauptmenu" aria-label="Hauptnavigation" style="display: flex; flex-wrap: wrap; gap: 8px 30px; font-size: 18px; font-weight: 700; white-space: nowrap">
-<a href="#behandlungen" style="color: #FFFFFF; text-decoration: none; padding: 8px 0" class="lnk">Behandlungen</a>
-<a href="#rituale" style="color: #FFFFFF; text-decoration: none; padding: 8px 0" class="lnk">Alpine Rituale</a>
-<a href="#daniela" style="color: #FFFFFF; text-decoration: none; padding: 8px 0" class="lnk">Über Daniela</a>
-<a href="#gutscheine" style="color: #FFFFFF; text-decoration: none; padding: 8px 0" class="lnk">Gutscheine</a>
-<a href="#kontakt" style="color: #FFFFFF; text-decoration: none; padding: 8px 0" class="lnk">Kontakt</a>
+<a href="#behandlungen" data-sec="behandlungen" style="color: #FFFFFF; text-decoration: none; padding: 8px 0" class="lnk">Behandlungen</a>
+<a href="#rituale" data-sec="rituale" style="color: #FFFFFF; text-decoration: none; padding: 8px 0" class="lnk">Alpine Rituale</a>
+<a href="#daniela" data-sec="daniela" style="color: #FFFFFF; text-decoration: none; padding: 8px 0" class="lnk">Über Daniela</a>
+<a href="#gutscheine" data-sec="gutscheine" style="color: #FFFFFF; text-decoration: none; padding: 8px 0" class="lnk">Gutscheine</a>
+<a href="#kontakt" data-sec="kontakt" style="color: #FFFFFF; text-decoration: none; padding: 8px 0" class="lnk">Kontakt</a>
 </nav>
-<button type="button" class="burger" aria-label="Menü" aria-controls="hauptmenu" aria-expanded="false"><span class="ico-close"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#D9B65E" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></span><span class="ico-open"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#D9B65E" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span></button>
+<a href="tel:+41762578282" class="call-btn" aria-label="Anrufen: +41 76 257 82 82"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span>Anrufen</span></a>
 <a href="#buchen" class="btn-gold hdr-cta" style="text-decoration: none; padding: 14px 28px; border-radius: 999px; font-weight: 700; font-size: 18px; min-height: 52px; display: inline-flex; align-items: center">Termin buchen</a>
 </div>
 </header>
@@ -273,11 +273,14 @@
 </div>
 </footer>
 
-<!-- Mobile: sticky call / book bar -->
-<div class="sticky-cta" style="position: sticky; bottom: 0; z-index: 5; gap: 10px; padding: 12px 16px; background: rgba(11, 24, 17, 0.96); border-top: 1px solid rgba(217, 182, 94, 0.4); box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.5)">
-<a href="tel:+41762578282" class="btn-ghost" style="flex: 1; min-height: 54px; display: inline-flex; align-items: center; justify-content: center; border: 2px solid rgba(217, 182, 94, 0.7); border-radius: 999px; color: #FFFFFF; font-weight: 700; font-size: 18px; text-decoration: none">Anrufen</a>
-<a href="#buchen" class="btn-gold" style="flex: 1.4; min-height: 54px; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; font-weight: 700; font-size: 18px; text-decoration: none">Termin buchen</a>
-</div>
+<!-- Mobile: bottom tab bar (like the app) -->
+<nav class="tabbar" aria-label="Schnellnavigation">
+<a href="#behandlungen" data-sec="behandlungen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11c-2-1-3-3-2-5 2 0 4 1 5 3"/><path d="M17 11c2-1 3-3 2-5-2 0-4 1-5 3"/><path d="M5 14c2 4 5 6 7 6s5-2 7-6"/><path d="M12 9v11"/></svg><span>Massagen</span></a>
+<a href="#rituale" data-sec="rituale"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 3 4 6 2 9-1 1.5-3 1.5-4 0-2-3-1-6 2-9z"/><path d="M5 21h14M8 21c0-3 1.5-5 4-5s4 2 4 5"/></svg><span>Rituale</span></a>
+<a href="#buchen" data-sec="buchen" class="tb-book"><span class="tb-dot"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4M12 13v4M10 15h4"/></svg></span><span>Termin</span></a>
+<a href="#daniela" data-sec="daniela"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6.5 8-6.5s8 2.5 8 6.5"/></svg><span>Daniela</span></a>
+<a href="#kontakt" data-sec="kontakt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg><span>Kontakt</span></a>
+</nav>
 
 </div>
 <script src="assets/js/main.js"></script>
