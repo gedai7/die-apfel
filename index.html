@@ -15,7 +15,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Figtree:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"HealthAndBeautyBusiness","name":"Die Apfel – Massage by Daniela Pipos","telephone":"+41762578282","address":{"@type":"PostalAddress","streetAddress":"Via Surpunt 9A","postalCode":"7018","addressLocality":"Flims Waldhaus","addressCountry":"CH"},"geo":{"@type":"GeoCoordinates","latitude":46.8323149,"longitude":9.2908569},"hasMap":"https://maps.app.goo.gl/38zQhLts6aLVzD2X7","url":"https://dieapfel.com/","openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Thursday","Friday"],"opens":"12:00","closes":"19:00"}]}
+{"@context":"https://schema.org","@type":"HealthAndBeautyBusiness","name":"Die Apfel – Massage by Daniela Pipos","telephone":"+41762578282","address":{"@type":"PostalAddress","streetAddress":"Via Surpunt 9A","postalCode":"7018","addressLocality":"Flims Waldhaus","addressCountry":"CH"},"geo":{"@type":"GeoCoordinates","latitude":46.8323149,"longitude":9.2908569},"hasMap":"https://maps.app.goo.gl/38zQhLts6aLVzD2X7","url":"https://dieapfel.com/","sameAs":["https://www.instagram.com/dieapfel/"],"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Thursday","Friday"],"opens":"12:00","closes":"19:00"}]}
 </script>
 </head>
 <body id="top">
@@ -38,12 +38,9 @@
 <!-- Nav -->
 <header class="site-head" style="background: rgba(21, 41, 31, 0.96); border-bottom: 1px solid #2F5240">
 <div class="head-in" style="max-width: 1240px; margin: 0 auto; padding: 18px 24px; display: flex; flex-wrap: wrap; gap: 14px 40px; align-items: center; justify-content: space-between">
-<a href="#top" class="logo" style="display: flex; align-items: center; gap: 14px; color: #FFFFFF; text-decoration: none">
-<svg width="32" height="36" viewBox="0 0 30 34" fill="none" stroke="#D9B65E" stroke-width="1.8" aria-hidden="true"><path d="M15 9c-3-2.5-9-2-11 3.5-2 5.6 1.5 15 6 18 2 1.3 3.3.5 5 .5s3 .8 5-.5c4.5-3 8-12.4 6-18C24 7 18 6.5 15 9z"/><path d="M15 9c0-3 1-5.5 3.5-7"/><path d="M16 5.5c2.5-1.5 5.5-1 7 .5-2 1.5-5 1.5-7-.5z"/></svg>
-<span style="display: flex; flex-direction: column; line-height: 1.15">
-<span style="font-family: 'Figtree', 'Atkinson Hyperlegible', sans-serif; font-size: 30px; font-weight: 700; letter-spacing: -0.01em">Die Apfel</span>
-<span style="font-size: 16px; color: #A9C2B0">Massage in Flims</span>
-</span>
+<a href="#top" class="logo" aria-label="Die Apfel – Massagepraxis in Flims, zur Startseite">
+<img src="assets/img/logo-die-apfel-gold.png" alt="Die Apfel" class="logo-img" width="753" height="433">
+<span class="logo-tag">Massagepraxis in Flims</span>
 </a>
 <nav class="nav" id="hauptmenu" aria-label="Hauptnavigation" style="display: flex; flex-wrap: wrap; gap: 8px 30px; font-size: 18px; font-weight: 700; white-space: nowrap">
 <a href="#behandlungen" data-sec="behandlungen" style="color: #FFFFFF; text-decoration: none; padding: 8px 0" class="lnk">Behandlungen</a>
@@ -52,6 +49,7 @@
 <a href="#gutscheine" data-sec="gutscheine" style="color: #FFFFFF; text-decoration: none; padding: 8px 0" class="lnk">Gutscheine</a>
 <a href="#kontakt" data-sec="kontakt" style="color: #FFFFFF; text-decoration: none; padding: 8px 0" class="lnk">Kontakt</a>
 </nav>
+<a href="https://www.instagram.com/dieapfel/" class="ig-btn" target="_blank" rel="noopener" aria-label="Die Apfel auf Instagram"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.1" fill="currentColor" stroke="none"/></svg></a>
 <a href="tel:+41762578282" class="call-btn" aria-label="Anrufen: +41 76 257 82 82"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span>Anrufen</span></a>
 <a href="#buchen" class="btn-gold hdr-cta" style="text-decoration: none; padding: 14px 28px; border-radius: 999px; font-weight: 700; font-size: 18px; min-height: 52px; display: inline-flex; align-items: center">Termin buchen</a>
 </div>
@@ -93,35 +91,35 @@
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px">
 
 <article class="card" style="border-radius: 18px; padding: 30px; display: flex; flex-direction: column; gap: 14px">
-<img class="card-img" src="assets/img/faszienmassage.jpg" alt="Faszienmassage">
+<a href="massagen/faszienmassage.html" tabindex="-1" aria-hidden="true"><img class="card-img" src="assets/img/faszienmassage.jpg" alt="Faszienmassage"></a>
 <div style="display: flex; justify-content: space-between; font-size: 18px"><span>75 Min.</span><span class="gold-t" style="font-weight: 700">CHF 175</span></div>
-<h3 style="margin: 0; font-family: 'Figtree', 'Atkinson Hyperlegible', sans-serif; font-size: 28px; font-weight: 700; line-height: 1.2; color: #FFFFFF; letter-spacing: -0.01em">Faszienmassage</h3>
+<h3 style="margin: 0; font-family: 'Figtree', 'Atkinson Hyperlegible', sans-serif; font-size: 28px; font-weight: 700; line-height: 1.2; color: #FFFFFF; letter-spacing: -0.01em"><a href="massagen/faszienmassage.html" class="card-title">Faszienmassage</a></h3>
 <p style="margin: 0; font-size: 18px; flex-grow: 1">Langsame, tiefe Griffe lösen verklebtes Bindegewebe – für mehr Beweglichkeit in Rücken, Nacken und Beinen.</p>
-<a href="#buchen" data-treat="t1" class="lnk" style="font-weight: 700; font-size: 18px; min-height: 44px; display: inline-flex; align-items: center">Termin buchen →</a>
+<div class="card-links"><a href="massagen/faszienmassage.html" class="lnk more">Mehr erfahren</a><a href="#buchen" data-treat="t1" class="lnk">Termin buchen →</a></div>
 </article>
 
 <article class="card" style="border-radius: 18px; padding: 30px; display: flex; flex-direction: column; gap: 14px">
-<img class="card-img" src="assets/img/klassische-massage.jpg" alt="Klassische Massage">
+<a href="massagen/klassische-massage.html" tabindex="-1" aria-hidden="true"><img class="card-img" src="assets/img/klassische-massage.jpg" alt="Klassische Massage"></a>
 <div style="display: flex; justify-content: space-between; font-size: 18px"><span>50 / 75 Min.</span><span class="gold-t" style="font-weight: 700">CHF 130 / 175</span></div>
-<h3 style="margin: 0; font-family: 'Figtree', 'Atkinson Hyperlegible', sans-serif; font-size: 28px; font-weight: 700; line-height: 1.2; color: #FFFFFF; letter-spacing: -0.01em">Klassische Massage</h3>
+<h3 style="margin: 0; font-family: 'Figtree', 'Atkinson Hyperlegible', sans-serif; font-size: 28px; font-weight: 700; line-height: 1.2; color: #FFFFFF; letter-spacing: -0.01em"><a href="massagen/klassische-massage.html" class="card-title">Klassische Massage</a></h3>
 <p style="margin: 0; font-size: 18px; flex-grow: 1">Die bewährte Ganzkörper- oder Teilmassage gegen Verspannungen. In 75 Minuten mit Zeit für Problemzonen.</p>
-<a href="#buchen" data-treat="t2" class="lnk" style="font-weight: 700; font-size: 18px; min-height: 44px; display: inline-flex; align-items: center">Termin buchen →</a>
+<div class="card-links"><a href="massagen/klassische-massage.html" class="lnk more">Mehr erfahren</a><a href="#buchen" data-treat="t2" class="lnk">Termin buchen →</a></div>
 </article>
 
 <article class="card" style="border-radius: 18px; padding: 30px; display: flex; flex-direction: column; gap: 14px">
-<img class="card-img" src="assets/img/lymphdrainage.jpg" alt="Lymphdrainage">
+<a href="massagen/lymphdrainage.html" tabindex="-1" aria-hidden="true"><img class="card-img" src="assets/img/lymphdrainage.jpg" alt="Lymphdrainage"></a>
 <div style="display: flex; justify-content: space-between; font-size: 18px"><span>50 Min.</span><span class="gold-t" style="font-weight: 700">CHF 120</span></div>
-<h3 style="margin: 0; font-family: 'Figtree', 'Atkinson Hyperlegible', sans-serif; font-size: 28px; font-weight: 700; line-height: 1.2; color: #FFFFFF; letter-spacing: -0.01em">Lymphdrainage</h3>
+<h3 style="margin: 0; font-family: 'Figtree', 'Atkinson Hyperlegible', sans-serif; font-size: 28px; font-weight: 700; line-height: 1.2; color: #FFFFFF; letter-spacing: -0.01em"><a href="massagen/lymphdrainage.html" class="card-title">Lymphdrainage</a></h3>
 <p style="margin: 0; font-size: 18px; flex-grow: 1">Sanfte, rhythmische Bewegungen regen den Lymphfluss an – bei schweren Beinen, Schwellungen oder nach Reisen.</p>
-<a href="#buchen" data-treat="t4" class="lnk" style="font-weight: 700; font-size: 18px; min-height: 44px; display: inline-flex; align-items: center">Termin buchen →</a>
+<div class="card-links"><a href="massagen/lymphdrainage.html" class="lnk more">Mehr erfahren</a><a href="#buchen" data-treat="t4" class="lnk">Termin buchen →</a></div>
 </article>
 
 <article class="card" style="border-radius: 18px; padding: 30px; display: flex; flex-direction: column; gap: 14px">
-<img class="card-img" src="assets/img/reflexzonen.jpg" alt="Reflexzonenmassage">
+<a href="massagen/fussreflexzonen.html" tabindex="-1" aria-hidden="true"><img class="card-img" src="assets/img/reflexzonen.jpg" alt="Reflexzonenmassage"></a>
 <div style="display: flex; justify-content: space-between; font-size: 18px"><span>50 Min.</span><span class="gold-t" style="font-weight: 700">CHF 130</span></div>
-<h3 style="margin: 0; font-family: 'Figtree', 'Atkinson Hyperlegible', sans-serif; font-size: 28px; font-weight: 700; line-height: 1.2; color: #FFFFFF; letter-spacing: -0.01em">Fussreflexzonen</h3>
+<h3 style="margin: 0; font-family: 'Figtree', 'Atkinson Hyperlegible', sans-serif; font-size: 28px; font-weight: 700; line-height: 1.2; color: #FFFFFF; letter-spacing: -0.01em"><a href="massagen/fussreflexzonen.html" class="card-title">Fussreflexzonen</a></h3>
 <p style="margin: 0; font-size: 18px; flex-grow: 1">Druckpunkte an den Füssen, die den ganzen Körper ansprechen. Tief entspannend, ganz ohne Ausziehen.</p>
-<a href="#buchen" data-treat="t5" class="lnk" style="font-weight: 700; font-size: 18px; min-height: 44px; display: inline-flex; align-items: center">Termin buchen →</a>
+<div class="card-links"><a href="massagen/fussreflexzonen.html" class="lnk more">Mehr erfahren</a><a href="#buchen" data-treat="t5" class="lnk">Termin buchen →</a></div>
 </article>
 
 </div>
@@ -131,6 +129,11 @@
 <span aria-hidden="true" style="color: #3D6B4F">|</span>
 <span style="font-weight: 700; font-size: 19px; color: #FFFFFF">Abendtermine ab 16 Uhr</span>
 <span style="font-size: 18px">+CHF 20 pro Behandlung</span>
+</div>
+<div class="soon">
+<span class="soon-badge">Demnächst · Coming soon</span>
+<span class="soon-name">Lomi Lomi Nui</span>
+<span class="soon-text">Hawaiianische Tempelmassage mit langen, fliessenden Unterarmgriffen – bald bei Die Apfel.</span>
 </div>
 </section>
 
@@ -148,11 +151,12 @@
 <article class="glass" style="flex: 2 1 440px; border-radius: 22px; padding: 36px; display: flex; flex-direction: column; gap: 16px; border: 1px solid rgba(217, 182, 94, 0.45)">
 <img src="assets/img/kraeuterstempel.jpg" alt="Kräuterstempel" style="display: block; width: calc(100% + 72px); margin: -36px -36px 4px; aspect-ratio: 16 / 9; object-fit: cover; border-bottom: 2px solid rgba(217, 182, 94, 0.6)">
 <span class="badge-red" style="align-self: flex-start; font-size: 16px; font-weight: 700; padding: 6px 16px; border-radius: 999px">Signature-Behandlung</span>
-<h3 style="margin: 0; font-family: 'Figtree', 'Atkinson Hyperlegible', sans-serif; font-size: clamp(28px, 3.4vw, 36px); font-weight: 700; line-height: 1.2; color: #FFFFFF; letter-spacing: -0.01em">Flimser Alpenkräuter-Stempelmassage</h3>
+<h3 style="margin: 0; font-family: 'Figtree', 'Atkinson Hyperlegible', sans-serif; font-size: clamp(28px, 3.4vw, 36px); font-weight: 700; line-height: 1.2; color: #FFFFFF; letter-spacing: -0.01em"><a href="massagen/kraeuterstempel.html" class="card-title">Flimser Alpenkräuter-Stempelmassage</a></h3>
 <p style="margin: 0; max-width: 540px">Warme Leinenstempel, gefüllt mit Kräutern aus der Region, werden über den Körper geführt. Der Duft der Alpwiese, die Wärme tief im Muskel.</p>
 <div style="display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center; margin-top: auto; padding-top: 12px">
 <span style="font-size: 19px; color: #FFFFFF">50 Min. · <strong class="gold-t">CHF 150</strong></span>
 <a href="#buchen" data-treat="t6" class="btn-gold" style="text-decoration: none; padding: 14px 26px; border-radius: 999px; font-weight: 700; font-size: 18px; min-height: 52px; display: inline-flex; align-items: center">Ritual buchen</a>
+<a href="massagen/kraeuterstempel.html" class="lnk more">Mehr erfahren</a>
 </div>
 </article>
 
@@ -160,34 +164,75 @@
 <article class="glass" style="border-radius: 22px; padding: 28px; display: flex; flex-direction: column; gap: 8px">
 <img src="assets/img/salzstein.jpg" alt="Himalaya-Salzsteine" style="display: block; width: calc(100% + 56px); margin: -28px -28px 8px; aspect-ratio: 16 / 7; object-fit: cover">
 <div style="display: flex; justify-content: space-between; font-size: 18px"><span>75 Min.</span><span class="gold-t" style="font-weight: 700">CHF 150</span></div>
-<h3 style="margin: 0; font-family: 'Figtree', 'Atkinson Hyperlegible', sans-serif; font-size: 26px; font-weight: 700; color: #FFFFFF; letter-spacing: -0.01em">Himalaya-Salzstein</h3>
+<h3 style="margin: 0; font-family: 'Figtree', 'Atkinson Hyperlegible', sans-serif; font-size: 26px; font-weight: 700; color: #FFFFFF; letter-spacing: -0.01em"><a href="massagen/himalaya-salzstein.html" class="card-title">Himalaya-Salzstein</a></h3>
 <p style="margin: 0; font-size: 18px">Erwärmte Salzsteine gleiten über die Muskulatur und lösen tiefe Verspannung.</p>
+<div class="card-links"><a href="massagen/himalaya-salzstein.html" class="lnk more">Mehr erfahren</a><a href="#buchen" data-treat="t7" class="lnk">Termin buchen →</a></div>
 </article>
 <article class="glass" style="border-radius: 22px; padding: 28px; display: flex; flex-direction: column; gap: 8px">
 <img src="assets/img/kerzen-aromaoel.jpg" alt="Kerzen-Aromaöl" style="display: block; width: calc(100% + 56px); margin: -28px -28px 8px; aspect-ratio: 16 / 7; object-fit: cover">
 <div style="display: flex; justify-content: space-between; font-size: 18px"><span>50 Min.</span><span class="gold-t" style="font-weight: 700">CHF 140</span></div>
-<h3 style="margin: 0; font-family: 'Figtree', 'Atkinson Hyperlegible', sans-serif; font-size: 26px; font-weight: 700; color: #FFFFFF; letter-spacing: -0.01em">Kerzen-Aromaöl</h3>
+<h3 style="margin: 0; font-family: 'Figtree', 'Atkinson Hyperlegible', sans-serif; font-size: 26px; font-weight: 700; color: #FFFFFF; letter-spacing: -0.01em"><a href="massagen/kerzen-aromaoel.html" class="card-title">Kerzen-Aromaöl</a></h3>
 <p style="margin: 0; font-size: 18px">Geschmolzenes, warmes Kerzenöl mit ätherischen Düften pflegt Haut und Sinne.</p>
+<div class="card-links"><a href="massagen/kerzen-aromaoel.html" class="lnk more">Mehr erfahren</a><a href="#buchen" data-treat="t8" class="lnk">Termin buchen →</a></div>
 </article>
 </div>
 
 </div>
 
-<!-- New premium packages (proposal) -->
-<div style="margin-top: 52px; padding-top: 40px; border-top: 1px solid rgba(217, 182, 94, 0.35); display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 28px">
-<div>
-<h4 style="margin: 0 0 6px; font-family: 'Figtree', 'Atkinson Hyperlegible', sans-serif; font-size: 24px; font-weight: 700; color: #FFFFFF; letter-spacing: -0.01em">Alpine Ritual 110</h4>
-<p style="margin: 0; font-size: 18px">Fussbad, Kräuterstempel und Salzstein in einer Behandlung. 110 Min. · CHF [PREIS]</p>
 </div>
-<div>
-<h4 style="margin: 0 0 6px; font-family: 'Figtree', 'Atkinson Hyperlegible', sans-serif; font-size: 24px; font-weight: 700; color: #FFFFFF; letter-spacing: -0.01em">Après-Ski Recovery</h4>
-<p style="margin: 0; font-size: 18px">Faszien &amp; Beine nach dem Pistentag, Dez.–April. 60 Min. · CHF [PREIS]</p>
+</section>
+
+
+<!-- Benefits -->
+<section id="wirkung" class="sec" style="max-width: 1240px; margin: 0 auto; padding: 104px 24px 40px">
+<div style="max-width: 680px; margin-bottom: 40px">
+<span class="gold-t" style="font-size: 18px; font-weight: 700">Wirkung</span>
+<h2 style="margin: 8px 0 14px; font-family: 'Figtree', 'Atkinson Hyperlegible', sans-serif; font-weight: 700; font-size: clamp(32px, 4.4vw, 46px); line-height: 1.15; color: #FFFFFF; letter-spacing: -0.01em">Was jede Massage für Sie tut.</h2>
+<p style="margin: 0">Nicht sicher, welche Behandlung passt? Hier sehen Sie auf einen Blick, wobei jede Massage hilft. Daniela berät Sie gerne auch persönlich.</p>
 </div>
-<div>
-<h4 style="margin: 0 0 6px; font-family: 'Figtree', 'Atkinson Hyperlegible', sans-serif; font-size: 24px; font-weight: 700; color: #FFFFFF; letter-spacing: -0.01em">Abo 5 × 50 Min.</h4>
-<p style="margin: 0; font-size: 18px">Für Einheimische und Zweitwohnungsgäste. CHF [PREIS], 12 Monate gültig.</p>
-</div>
-</div>
+<div class="wk-grid">
+<a class="wk" href="massagen/faszienmassage.html">
+<span class="wk-name">Faszienmassage</span>
+<ul><li>Löst Verklebungen im Bindegewebe</li><li>Mehr Beweglichkeit in Rücken und Nacken</li><li>Schnellere Erholung nach Sport</li></ul>
+<span class="wk-meta">75 Min. · CHF 175</span>
+<span class="wk-more">Mehr erfahren →</span>
+</a>
+<a class="wk" href="massagen/klassische-massage.html">
+<span class="wk-name">Klassische Massage</span>
+<ul><li>Löst Muskelverspannungen</li><li>Fördert die Durchblutung</li><li>Baut Stress ab</li></ul>
+<span class="wk-meta">50 / 75 Min. · CHF 130 / CHF 175</span>
+<span class="wk-more">Mehr erfahren →</span>
+</a>
+<a class="wk" href="massagen/lymphdrainage.html">
+<span class="wk-name">Lymphdrainage</span>
+<ul><li>Regt den Lymphfluss an</li><li>Leichtere, weniger geschwollene Beine</li><li>Wirkt tief beruhigend</li></ul>
+<span class="wk-meta">50 Min. · CHF 120</span>
+<span class="wk-more">Mehr erfahren →</span>
+</a>
+<a class="wk" href="massagen/fussreflexzonen.html">
+<span class="wk-name">Fussreflexzonenmassage</span>
+<ul><li>Tiefe Entspannung über die Füsse</li><li>Wärmt kalte Füsse</li><li>Ganz ohne Ausziehen</li></ul>
+<span class="wk-meta">50 Min. · CHF 130</span>
+<span class="wk-more">Mehr erfahren →</span>
+</a>
+<a class="wk" href="massagen/kraeuterstempel.html">
+<span class="wk-name">Flimser Alpenkräuter-Stempelmassage</span>
+<ul><li>Wärme tief im Muskel</li><li>Kräuterduft beruhigt</li><li>Ideal nach kalten Pistentagen</li></ul>
+<span class="wk-meta">50 Min. · CHF 150</span>
+<span class="wk-more">Mehr erfahren →</span>
+</a>
+<a class="wk" href="massagen/himalaya-salzstein.html">
+<span class="wk-name">Himalaya-Salzsteinmassage</span>
+<ul><li>Gleichmässige, tiefe Wärme</li><li>Löst tiefe Verspannung</li><li>Erdend und beruhigend</li></ul>
+<span class="wk-meta">75 Min. · CHF 150</span>
+<span class="wk-more">Mehr erfahren →</span>
+</a>
+<a class="wk" href="massagen/kerzen-aromaoel.html">
+<span class="wk-name">Kerzen-Aromaölmassage</span>
+<ul><li>Pflegt trockene Winterhaut</li><li>Duft entspannt die Sinne</li><li>Sanfte, fliessende Griffe</li></ul>
+<span class="wk-meta">50 Min. · CHF 140</span>
+<span class="wk-more">Mehr erfahren →</span>
+</a>
 </div>
 </section>
 
@@ -236,6 +281,19 @@
 </div>
 </section>
 
+<!-- Instagram -->
+<section id="instagram" class="sec" style="max-width: 1240px; margin: 0 auto; padding: 96px 24px 0">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px 24px; margin-bottom: 32px">
+<div style="max-width: 640px">
+<span class="gold-t" style="font-size: 18px; font-weight: 700">Einblicke</span>
+<h2 style="margin: 8px 0 0; font-family: 'Figtree', 'Atkinson Hyperlegible', sans-serif; font-weight: 700; font-size: clamp(32px, 4.4vw, 46px); line-height: 1.15; color: #FFFFFF; letter-spacing: -0.01em">Daniela bei der Arbeit.</h2>
+</div>
+<a href="https://www.instagram.com/dieapfel/" target="_blank" rel="noopener" class="btn-ghost ig-cta"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.1" fill="currentColor" stroke="none"/></svg> <span>@dieapfel folgen</span></a>
+</div>
+<div class="reels"><div class="reel" data-reel="C30ehrhKx6V"><button type="button" class="reel-load"><span class="reel-ig"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.1" fill="currentColor" stroke="none"/></svg></span><span>Video von Instagram laden</span></button></div><div class="reel" data-reel="C3keWHJqkUy"><button type="button" class="reel-load"><span class="reel-ig"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.1" fill="currentColor" stroke="none"/></svg></span><span>Video von Instagram laden</span></button></div><div class="reel" data-reel="C3ue7X8KqtG"><button type="button" class="reel-load"><span class="reel-ig"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.1" fill="currentColor" stroke="none"/></svg></span><span>Video von Instagram laden</span></button></div><div class="reel" data-reel="C4FzY9Qqve5"><button type="button" class="reel-load"><span class="reel-ig"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.1" fill="currentColor" stroke="none"/></svg></span><span>Video von Instagram laden</span></button></div></div>
+<p class="reel-note">Beim Laden eines Videos werden Daten an Instagram (Meta) übertragen. Mehr dazu im <a href="datenschutz.html">Datenschutz</a>.</p>
+</section>
+
 <!-- Contact -->
 <section id="kontakt" class="sec" style="max-width: 1240px; margin: 0 auto; padding: 104px 24px; display: flex; flex-wrap: wrap; gap: 44px">
 <div style="flex: 1 1 340px; display: flex; flex-direction: column; gap: 24px">
@@ -255,12 +313,12 @@
 <!-- Footer -->
 <footer style="background: linear-gradient(180deg, #0F1F17, #0A1610); color: #A9C2B0; font-size: 17px; border-top: 1px solid rgba(217, 182, 94, 0.3)">
 <div style="max-width: 1240px; margin: 0 auto; padding: 40px 24px 48px; display: flex; flex-wrap: wrap; gap: 16px 40px; justify-content: space-between; align-items: center">
-<span style="font-family: 'Figtree', 'Atkinson Hyperlegible', sans-serif; font-size: 26px; font-weight: 700; color: #FFFFFF; letter-spacing: -0.01em">Die Apfel</span>
+<img src="assets/img/logo-die-apfel-gold.png" alt="Die Apfel" width="120" height="69" style="height: 64px; width: auto">
 <div style="display: flex; flex-wrap: wrap; gap: 8px 28px">
-<a href="#" style="color: #CFE0D3">Instagram</a>
-<a href="#" style="color: #CFE0D3">Google</a>
+<a href="https://www.instagram.com/dieapfel/" target="_blank" rel="noopener" style="color: #CFE0D3">Instagram</a>
+<a href="https://maps.app.goo.gl/38zQhLts6aLVzD2X7" target="_blank" rel="noopener" style="color: #CFE0D3">Google</a>
 <a href="#" style="color: #CFE0D3">Impressum</a>
-<a href="#" style="color: #CFE0D3">Datenschutz</a>
+<a href="datenschutz.html" style="color: #CFE0D3">Datenschutz</a>
 </div>
 <span>© 2026 Die Apfel · Daniela Pipos</span>
 </div>
@@ -279,5 +337,6 @@
 <script>window.DIEAPFEL_API = 'https://script.google.com/macros/s/AKfycbzfNxMNIuqqxsGj645JDpyEF-WsW-bmIfvC18pIQKQGfA7uhrYPp_FscKrG6uZI8s4a8w/exec'; /* Apps Script web app (Die Apfel - Backend, dieapfel68) */</script>
 <script src="assets/js/main.js"></script>
 <script src="assets/js/buchen.js"></script>
+<script src="assets/js/reels.js"></script>
 </body>
 </html>

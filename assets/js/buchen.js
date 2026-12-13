@@ -15,10 +15,27 @@
     { id: 't7', name: 'Himalaya-Salzstein', dur: 75, price: 150 },
     { id: 't8', name: 'Kerzen-Aromaöl', dur: 50, price: 140 }
   ];
+  var HQ = [
+    ['schwanger', 'Ich bin schwanger'],
+    ['herz', 'Herz-Kreislauf-Erkrankung oder hoher Blutdruck'],
+    ['thrombose', 'Thrombose, Venenentzündung oder starke Krampfadern'],
+    ['op', 'Operation, Verletzung oder Knochenbruch in den letzten 6 Monaten'],
+    ['infekt', 'Fieber, akute Entzündung oder Infekt'],
+    ['haut', 'Hauterkrankung, offene Wunden oder Sonnenbrand'],
+    ['blut', 'Ich nehme blutverdünnende Medikamente'],
+    ['krebs', 'Krebserkrankung (aktuell oder in Behandlung)'],
+    ['diabetes', 'Diabetes'],
+    ['allergie', 'Allergien (z. B. auf Öle, Nüsse, Duftstoffe, Kräuter)'],
+    ['keine', 'Nichts davon trifft auf mich zu']
+  ];
+  var CALL_FIRST = ['schwanger', 'thrombose', 'infekt', 'krebs', 'herz'];
   var D = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
   var DL = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
   var M = ['Jan.', 'Feb.', 'März', 'Apr.', 'Mai', 'Juni', 'Juli', 'Aug.', 'Sept.', 'Okt.', 'Nov.', 'Dez.'];
   var st = { t: 't2', days: [], date: '', time: '', price: 0 };
+  // a treatment page links here as index.html?t=t1#buchen
+  var qt = (location.search.match(/[?&]t=(t\d+)/) || [])[1];
+  if (qt && TREAT.some(function (x) { return x.id === qt; })) st.t = qt;
   var $ = function (s) { return root.querySelector(s); };
   var esc = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var pd = function (s) { var p = s.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); };
@@ -46,12 +63,37 @@
       '<label>Telefon<input class="bk-in" name="phone" type="tel" autocomplete="tel" inputmode="tel"></label>' +
       '<label>E-Mail (für die Bestätigung)<input class="bk-in" name="email" type="email" autocomplete="email"></label>' +
       '<label>Notiz (optional)<input class="bk-in" name="note" maxlength="600" placeholder="z. B. Beschwerden, Wünsche"></label></div>' +
+      '<fieldset class="bk-first"><legend class="bk-l">5 · Waren Sie schon bei Die Apfel?</legend>' +
+      '<label class="bk-radio"><input type="radio" name="first" value="nein"> Ja, ich war schon da</label>' +
+      '<label class="bk-radio"><input type="radio" name="first" value="ja"> Nein, es ist mein erster Termin</label></fieldset>' +
+      '<fieldset class="bk-health" id="bkHealth" hidden><legend class="bk-l">Gesundheitsfragebogen</legend>' +
+      '<p class="bk-small">Damit Daniela die Behandlung sicher auf Sie abstimmen kann. Bitte alles ankreuzen, was zutrifft.</p>' +
+      '<div class="bk-checks">' + HQ.map(function (q) {
+        return '<label class="bk-cb"><input type="checkbox" name="hq" value="' + q[0] + '"> <span>' + esc(q[1]) + '</span></label>';
+      }).join('') + '</div>' +
+      '<label class="bk-allergy" id="bkAllergy" hidden>Welche Allergien?<input class="bk-in" name="allergy" maxlength="200" placeholder="z. B. Nüsse, Lavendel, Latex"></label>' +
+      '<label>Weitere Beschwerden oder Hinweise (optional)<input class="bk-in" name="other" maxlength="300" placeholder="z. B. Rückenschmerzen, Knieprothese"></label>' +
+      '<div class="bk-warn" id="bkWarn" hidden>Danke für den Hinweis. Daniela meldet sich vor dem Termin kurz bei Ihnen, um die passende Behandlung zu besprechen.</div>' +
+      '<label class="bk-cb bk-consent"><input type="checkbox" name="consent"> <span>Ich willige ein, dass meine Gesundheitsangaben gespeichert und ausschliesslich von Daniela Pipos zur Planung meiner Behandlung verwendet werden. Meine Angaben sind vollständig; Änderungen teile ich vor der Behandlung mit. Die Einwilligung kann ich jederzeit widerrufen (<a href="datenschutz.html" target="_blank">Datenschutz</a>).</span></label>' +
+      '</fieldset>' +
       '<label class="bk-hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>' +
       '<div class="bk-msg" id="bkMsg" role="alert"></div>' +
       '<button type="submit" class="btn-gold bk-btn" id="bkGo">Termin verbindlich buchen</button>' +
       '<p class="bk-small">Kostenlose Absage bis 24 Stunden vorher. Ihre Angaben werden nur für Ihren Termin verwendet.</p></form>';
     $('#bkT').onchange = function () { st.t = this.value; st.date = ''; st.time = ''; load(); };
     $('#bkForm').onsubmit = submit;
+    $('#bkForm').addEventListener('change', function (e) {
+      var f = $('#bkForm');
+      if (e.target.name === 'first') $('#bkHealth').hidden = e.target.value !== 'ja';
+      if (e.target.name === 'hq') {
+        var boxes = Array.prototype.slice.call(f.querySelectorAll('input[name=hq]'));
+        if (e.target.value === 'keine' && e.target.checked) boxes.forEach(function (b) { if (b.value !== 'keine') b.checked = false; });
+        if (e.target.value !== 'keine' && e.target.checked) boxes.forEach(function (b) { if (b.value === 'keine') b.checked = false; });
+        var on = boxes.filter(function (b) { return b.checked; }).map(function (b) { return b.value; });
+        $('#bkAllergy').hidden = on.indexOf('allergie') < 0;
+        $('#bkWarn').hidden = !on.some(function (v) { return CALL_FIRST.indexOf(v) >= 0; });
+      }
+    });
   }
 
   function load() {
@@ -102,9 +144,19 @@
     if (!v('name')) { msg.textContent = 'Bitte geben Sie Ihren Namen an.'; f.elements.name.focus(); return; }
     if (!v('phone') && !v('email')) { msg.textContent = 'Bitte Telefon oder E-Mail angeben, damit Daniela Sie erreichen kann.'; f.elements.phone.focus(); return; }
     if (v('email') && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('email'))) { msg.textContent = 'Bitte eine gültige E-Mail-Adresse angeben.'; f.elements.email.focus(); return; }
+    var first = f.querySelector('input[name=first]:checked');
+    if (!first) { msg.textContent = 'Bitte angeben, ob Sie schon bei Die Apfel waren.'; f.querySelector('input[name=first]').focus(); return; }
+    var health = null;
+    if (first.value === 'ja') {
+      var on = Array.prototype.slice.call(f.querySelectorAll('input[name=hq]:checked')).map(function (b) { return b.value; });
+      if (!on.length) { msg.textContent = 'Bitte füllen Sie den Gesundheitsfragebogen aus (oder «Nichts davon trifft zu»).'; f.querySelector('input[name=hq]').focus(); return; }
+      if (!f.elements.consent.checked) { msg.textContent = 'Bitte bestätigen Sie die Einwilligung zum Fragebogen.'; f.elements.consent.focus(); return; }
+      health = { items: on.filter(function (x) { return x !== 'keine'; }).map(function (x) { return HQ.filter(function (q) { return q[0] === x; })[0][1]; }),
+        none: on.indexOf('keine') >= 0, allergy: v('allergy'), other: v('other'), consent: true };
+    }
     msg.textContent = ''; var go = $('#bkGo'); go.disabled = true; go.textContent = 'Wird gebucht …';
     fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action: 'book', treatmentId: st.t, date: st.date, time: st.time, name: v('name'), phone: v('phone'), email: v('email'), note: v('note'), website: v('website') }) })
+      body: JSON.stringify({ action: 'book', treatmentId: st.t, date: st.date, time: st.time, name: v('name'), phone: v('phone'), email: v('email'), note: v('note'), website: v('website'), firstVisit: first.value === 'ja', health: health }) })
       .then(function (r) { return r.json(); })
       .then(function (r) {
         if (!r.ok) { msg.textContent = r.error || 'Das hat nicht geklappt.'; go.disabled = false; go.textContent = 'Termin verbindlich buchen'; if (/nicht mehr frei/.test(r.error || '')) { st.time = ''; load(); } return; }

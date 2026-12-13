@@ -202,6 +202,8 @@ function book(b) {
   const email = String(b.email || '').trim().toLowerCase().slice(0, 120); const note = String(b.note || '').trim().slice(0, 600);
   if (!name || (!phone && !email)) return { ok: false, error: 'Bitte Name und Telefon oder E-Mail angeben.' };
   if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { ok: false, error: 'Bitte eine gültige E-Mail-Adresse angeben.' };
+  const health = healthText_(b);
+  if (b.firstVisit && !health) return { ok: false, error: 'Bitte füllen Sie den Gesundheitsfragebogen aus und bestätigen Sie die Einwilligung.' };
   const date = cleanDate(b.date); const time = cleanTime(b.time);
   const av = availability_(date, 1, b.treatmentId);
   const day = av.days[0];
@@ -212,12 +214,13 @@ function book(b) {
   const clients = readTable(SH.clients, C_COLS);
   let c = clients.find((x) => email && String(x.email).toLowerCase() === email) || clients.find((x) => phone && x.telefon && norm(x.telefon) === norm(phone));
   if (!c) {
-    c = { id: uid('c'), nume: name, telefon: phone, email: email, note: '', contraindicatii: '', adresa: '', creat: today(), sursa: 'Online' };
+    c = { id: uid('c'), nume: name, telefon: phone, email: email, note: '', contraindicatii: health || '', adresa: '', creat: today(), sursa: 'Online' };
     writeRow(SH.clients, C_COLS, c);
   } else {
     let changed = false;
     if (!c.email && email) { c.email = email; changed = true; }
     if (!c.telefon && phone) { c.telefon = phone; changed = true; }
+    if (health) { c.contraindicatii = health + (c.contraindicatii ? '\n' + c.contraindicatii : ''); changed = true; }
     if (changed) writeRow(SH.clients, C_COLS, c, c._row);
   }
   const a = { id: uid('w'), client_id: c.id, data: date, ora: time, durata: t.dur, tratament_id: t.id, tratament: t.name,
@@ -237,9 +240,24 @@ function book(b) {
   try {
     MailApp.sendEmail(S.notifyEmail, 'Neue Online-Buchung: ' + name + ' – ' + when,
       'Kunde: ' + name + '\nTelefon: ' + (phone || '-') + '\nE-Mail: ' + (email || '-') + '\nBehandlung: ' + t.name + ' (' + t.dur + ' Min.)\nTermin: ' + when +
-      '\nPreis: CHF ' + a.pret + '\nNotiz: ' + (note || '-'));
+      '\nPreis: CHF ' + a.pret + '\nNotiz: ' + (note || '-') +
+      (b.firstVisit ? '\n\nNeukunde – Gesundheitsfragebogen ausgefüllt' + (/KEINE/.test(health) ? ' (keine Angaben).' : '. ACHTUNG: Hinweise vorhanden – Details in der App beim Kunden.') : ''));
   } catch (x) { /* ignore */ }
   return { ok: true, id: a.id, when: when, treatment: t.name, price: a.pret };
+}
+
+// Health questionnaire (only with explicit consent) -> one line for the client's "contraindicatii" field
+function healthText_(b) {
+  const h = b && b.health;
+  if (!b.firstVisit || !h || h.consent !== true) return '';
+  const clip = (x, n) => String(x || '').replace(/[\r\n]+/g, ' ').trim().slice(0, n);
+  const items = (Array.isArray(h.items) ? h.items : []).map((x) => clip(x, 90)).filter(Boolean).slice(0, 12);
+  const parts = [];
+  if (items.length) parts.push(items.join('; '));
+  if (clip(h.allergy, 200)) parts.push('Allergien: ' + clip(h.allergy, 200));
+  if (clip(h.other, 300)) parts.push('Hinweise: ' + clip(h.other, 300));
+  if (!parts.length) { if (!h.none) return ''; parts.push('KEINE Kontraindikationen angegeben'); }
+  return 'Fragebogen ' + Utilities.formatDate(new Date(), TZ, 'dd.MM.yyyy') + ' (online, Einwilligung erteilt): ' + parts.join(' | ');
 }
 
 /* ---------------- admin writes ---------------- */
