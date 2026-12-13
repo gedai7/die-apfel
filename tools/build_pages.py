@@ -147,7 +147,7 @@ def privacy():
 <h1 style="margin: 40px 0 10px; {H2}; font-size: clamp(34px, 4.6vw, 50px)">Datenschutz</h1>
 <p class="tp-small">[Entwurf – vor Veröffentlichung rechtlich prüfen lassen]</p>
 <h2 style="{H2}; font-size: 26px">Verantwortlich</h2>
-<p>Die Apfel – Daniela Pipos, Via Surpunt 9A, 7018 Flims Waldhaus, +41 76 257 82 82, [E-Mail-Adresse].</p>
+<p>Die Apfel – Daniela Pipos, Via Surpunt 9A, 7018 Flims Waldhaus, +41 76 257 82 82, <a href="mailto:dieapfel68@gmail.com">dieapfel68@gmail.com</a>.</p>
 <h2 style="{H2}; font-size: 26px">Online-Buchung</h2>
 <p>Für Ihre Buchung speichern wir Name, Telefon, E-Mail, Termin, Behandlung und Ihre Notiz. Die Daten liegen in einer Google-Tabelle und im Google-Kalender von Die Apfel (Google Ireland Ltd.) und werden nur für Ihre Termine, Bestätigungen und Erinnerungen verwendet.</p>
 <h2 style="{H2}; font-size: 26px">Gesundheitsfragebogen</h2>
@@ -157,7 +157,7 @@ def privacy():
 <h2 style="{H2}; font-size: 26px">Schriften</h2>
 <p>Die Schriften werden von Google Fonts geladen; dabei wird Ihre IP-Adresse an Google übertragen.</p>
 <h2 style="{H2}; font-size: 26px">Ihre Rechte</h2>
-<p>Sie haben das Recht auf Auskunft, Berichtigung und Löschung Ihrer Daten. Kontakt: +41 76 257 82 82.</p>
+<p>Sie haben das Recht auf Auskunft, Berichtigung und Löschung Ihrer Daten. Kontakt: +41 76 257 82 82 oder <a href="mailto:dieapfel68@gmail.com">dieapfel68@gmail.com</a>.</p>
 </main>'''
     return page('Datenschutz | Die Apfel', 'Datenschutzerklärung von Die Apfel, Massagepraxis in Flims.', body, '', active='kontakt')
 
