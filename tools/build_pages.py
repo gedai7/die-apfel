@@ -9,6 +9,7 @@ from content import TREATMENTS, COMING_SOON, INSTAGRAM  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 INDEX = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
+VER = re.search(r'style\.css\?v=(\w+)', INDEX).group(1)
 API = re.search(r"window\.DIEAPFEL_API = '([^']*)'", INDEX).group(1)
 H2 = "font-family: 'Figtree', 'Atkinson Hyperlegible', sans-serif; font-weight: 700; color: #FFFFFF; letter-spacing: -0.01em"
 e = html.escape
@@ -52,7 +53,7 @@ def page(title, desc, body, up, ld=None, active='behandlungen'):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Figtree:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{up}assets/css/style.css">
+<link rel="stylesheet" href="{up}assets/css/style.css?v={VER}">
 {head_ld}</head>
 <body id="top">
 <div style="width: 100%; background: radial-gradient(ellipse 80% 40% at 50% 0%, #1C3628 0%, #15291F 60%); color: #CFE0D3; font-family: 'Atkinson Hyperlegible', Verdana, sans-serif; font-size: 19px; line-height: 1.7">
@@ -68,8 +69,8 @@ def page(title, desc, body, up, ld=None, active='behandlungen'):
 
 </div>
 <script>window.DIEAPFEL_API = '{API}';</script>
-<script src="{up}assets/js/main.js"></script>
-<script src="{up}assets/js/reels.js"></script>
+<script src="{up}assets/js/main.js?v={VER}"></script>
+<script src="{up}assets/js/reels.js?v={VER}"></script>
 </body>
 </html>
 '''
