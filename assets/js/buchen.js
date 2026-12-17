@@ -7,7 +7,7 @@
   if (!root) return;
   var TREAT = [
     { id: 't1', name: 'Faszienmassage', dur: 75, price: 175 },
-    { id: 't2', name: 'Klassische Massage', dur: 55, price: 135 },
+    { id: 't2', name: 'Klassische Massage', dur: 50, price: 135 },
     { id: 't3', name: 'Klassische Massage 75', dur: 75, price: 175 },
     { id: 't4', name: 'Lymphdrainage', dur: 50, price: 120 },
     { id: 't5', name: 'Fussreflexzonen', dur: 50, price: 130 },

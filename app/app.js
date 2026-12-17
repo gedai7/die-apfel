@@ -48,11 +48,11 @@ const DEFAULTS = () => ({
   settings: {
     hours: { 0: null, 1: [['12:00', '15:00'], ['16:00', '18:00']], 2: [['12:00', '15:00'], ['16:00', '18:00']], 3: null, 4: [['12:00', '15:00'], ['16:00', '18:00']], 5: [['12:00', '15:00'], ['16:00', '18:00']], 6: null },
     evening: { from: '16:00', add: 0 },
-    step: 60, buffer: 5,
+    step: 60, buffer: 10,
     studio: { name: 'Die Apfel', address: 'Via Surpunt 9a, 7018 Flims', phone: '+41 76 257 82 82', therapist: 'Daniela Pipos' },
     treatments: [
       { id: 't1', name: 'Faszienmassage', dur: 75, price: 175 },
-      { id: 't2', name: 'Klassische Massage 55', dur: 55, price: 135 },
+      { id: 't2', name: 'Klassische Massage 50', dur: 50, price: 135 },
       { id: 't3', name: 'Klassische Massage 75', dur: 75, price: 175 },
       { id: 't4', name: 'Lymphdrainage', dur: 50, price: 120 },
       { id: 't5', name: 'Fussreflexzonen', dur: 50, price: 130 },

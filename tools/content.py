@@ -20,7 +20,7 @@ TREATMENTS = [
     },
     {
         "slug": "klassische-massage", "ids": ["t2", "t3"], "name": "Klassische Massage", "img": "klassische-massage.jpg",
-        "group": "Therapeutisch", "options": [("55 Min.", 135), ("75 Min.", 175)],
+        "group": "Therapeutisch", "options": [("50 Min.", 135), ("75 Min.", 175)],
         "reel": "C30ehrhKx6V",
         "lead": "Die bewährte Ganzkörper- oder Teilmassage gegen Verspannungen. In 75 Minuten mit Zeit für Problemzonen.",
         "short": ["Löst Muskelverspannungen", "Fördert die Durchblutung", "Baut Stress ab"],
