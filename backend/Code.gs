@@ -251,12 +251,23 @@ function healthText_(b) {
   const h = b && b.health;
   if (!b.firstVisit || !h || h.consent !== true) return '';
   const clip = (x, n) => String(x || '').replace(/[\r\n]+/g, ' ').trim().slice(0, n);
-  const items = (Array.isArray(h.items) ? h.items : []).map((x) => clip(x, 90)).filter(Boolean).slice(0, 12);
   const parts = [];
-  if (items.length) parts.push(items.join('; '));
-  if (clip(h.allergy, 200)) parts.push('Allergien: ' + clip(h.allergy, 200));
-  if (clip(h.other, 300)) parts.push('Hinweise: ' + clip(h.other, 300));
-  if (!parts.length) { if (!h.none) return ''; parts.push('KEINE Kontraindikationen angegeben'); }
+  if (Array.isArray(h.answers)) {               // full questionnaire: [{k, s(short label), a, d(detail)}]
+    if (h.answers.length < 15) return '';
+    h.answers.slice(0, 30).forEach((x) => {
+      const k = clip(x.k, 20); const a = clip(x.a, 10); const label = clip(x.s, 40); const d = clip(x.d, 160);
+      const flag = k === 'gesund' ? a === 'nein' : k === 'bp' ? (a === 'hoch' || a === 'tief') : a === 'ja';
+      if (!flag) return;
+      parts.push(k === 'bp' ? 'Blutdruck ' + a : label + (d ? ': ' + d : ''));
+    });
+    if (!parts.length) parts.push('KEINE Kontraindikationen angegeben');
+  } else {                                      // older short form
+    const items = (Array.isArray(h.items) ? h.items : []).map((x) => clip(x, 90)).filter(Boolean).slice(0, 12);
+    if (items.length) parts.push(items.join('; '));
+    if (clip(h.allergy, 200)) parts.push('Allergien: ' + clip(h.allergy, 200));
+    if (clip(h.other, 300)) parts.push('Hinweise: ' + clip(h.other, 300));
+    if (!parts.length) { if (!h.none) return ''; parts.push('KEINE Kontraindikationen angegeben'); }
+  }
   return 'Fragebogen ' + Utilities.formatDate(new Date(), TZ, 'dd.MM.yyyy') + ' (online, Einwilligung erteilt): ' + parts.join(' | ');
 }
 

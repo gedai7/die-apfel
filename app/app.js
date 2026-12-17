@@ -47,12 +47,12 @@ const priceFor = (tid, start) => { const t = treat(tid); return t ? Number(t.pri
 const DEFAULTS = () => ({
   settings: {
     hours: { 0: null, 1: [['12:00', '15:00'], ['16:00', '18:00']], 2: [['12:00', '15:00'], ['16:00', '18:00']], 3: null, 4: [['12:00', '15:00'], ['16:00', '18:00']], 5: [['12:00', '15:00'], ['16:00', '18:00']], 6: null },
-    evening: { from: '16:00', add: 20 },
-    step: 60, buffer: 10,
+    evening: { from: '16:00', add: 0 },
+    step: 60, buffer: 5,
     studio: { name: 'Die Apfel', address: 'Via Surpunt 9a, 7018 Flims', phone: '+41 76 257 82 82', therapist: 'Daniela Pipos' },
     treatments: [
       { id: 't1', name: 'Faszienmassage', dur: 75, price: 175 },
-      { id: 't2', name: 'Klassische Massage 50', dur: 50, price: 130 },
+      { id: 't2', name: 'Klassische Massage 55', dur: 55, price: 135 },
       { id: 't3', name: 'Klassische Massage 75', dur: 75, price: 175 },
       { id: 't4', name: 'Lymphdrainage', dur: 50, price: 120 },
       { id: 't5', name: 'Fussreflexzonen', dur: 50, price: 130 },
@@ -203,7 +203,7 @@ function viewCalendar() {
   const lock = (tm) => `<button type="button" class="mini" data-block="${tm}" aria-label="Închide ora ${tm}" title="Închide ora"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>`;
   const rowsHtml = rows.map((r) => {
     if (r.kind === 'free') {
-      const tag = isEvening(r.tm) ? `<span class="chip st-seara">seară +CHF ${esc(db.settings.evening.add)}</span>` : '<span class="chip st-early">Early</span>';
+      const tag = isEvening(r.tm) ? `<span class="chip st-seara">seară +CHF ${esc(db.settings.evening.add)}</span>` : '';
       const lim = r.room < maxDur ? ` <span class="chip st-necunoscut">max ${r.room} min</span>` : '';
       const ex = r.extra ? ' <span class="chip st-confirmat">oră extra</span>' : '';
       return `<div class="slot"><time>${r.tm}</time><div class="slot-row"><button type="button" class="free" data-free="${r.tm}">+ Liber ${tag}${lim}${ex}</button>${r.extra ? `<button type="button" class="mini" data-unextra="${r.tm}" aria-label="Scoate ora extra ${r.tm}" title="Scoate ora extra">×</button>` : lock(r.tm)}</div></div>`;

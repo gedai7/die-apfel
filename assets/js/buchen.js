@@ -7,7 +7,7 @@
   if (!root) return;
   var TREAT = [
     { id: 't1', name: 'Faszienmassage', dur: 75, price: 175 },
-    { id: 't2', name: 'Klassische Massage', dur: 50, price: 130 },
+    { id: 't2', name: 'Klassische Massage', dur: 55, price: 135 },
     { id: 't3', name: 'Klassische Massage 75', dur: 75, price: 175 },
     { id: 't4', name: 'Lymphdrainage', dur: 50, price: 120 },
     { id: 't5', name: 'Fussreflexzonen', dur: 50, price: 130 },
@@ -15,20 +15,30 @@
     { id: 't7', name: 'Himalaya-Salzstein', dur: 75, price: 150 },
     { id: 't8', name: 'Kerzen-Aromaöl', dur: 50, price: 140 }
   ];
+  // Health questionnaire for first visits: [key, question, detail prompt, short label, call-first?]
   var HQ = [
-    ['schwanger', 'Ich bin schwanger'],
-    ['herz', 'Herz-Kreislauf-Erkrankung oder hoher Blutdruck'],
-    ['thrombose', 'Thrombose, Venenentzündung oder starke Krampfadern'],
-    ['op', 'Operation, Verletzung oder Knochenbruch in den letzten 6 Monaten'],
-    ['infekt', 'Fieber, akute Entzündung oder Infekt'],
-    ['haut', 'Hauterkrankung, offene Wunden oder Sonnenbrand'],
-    ['blut', 'Ich nehme blutverdünnende Medikamente'],
-    ['krebs', 'Krebserkrankung (aktuell oder in Behandlung)'],
-    ['diabetes', 'Diabetes'],
-    ['allergie', 'Allergien (z. B. auf Öle, Nüsse, Duftstoffe, Kräuter)'],
-    ['keine', 'Nichts davon trifft auf mich zu']
+    ['gesund', 'Fühlen Sie sich gesund?', 'Wenn nein, warum nicht?', 'Fühlt sich nicht gesund', 0],
+    ['medi', 'Nehmen Sie Medikamente?', 'Welche?', 'Medikamente', 0],
+    ['op', 'Verletzungen oder Operationen in den letzten 5 Jahren?', 'Welche?', 'Verletzungen/Operationen', 0],
+    ['bp', 'Blutdruck', '', 'Blutdruck', 0],
+    ['implantat', 'Implantate (z. B. künstliches Gelenk, Spirale)?', 'Welche?', 'Implantate', 0],
+    ['gefaess', 'Gefässerkrankungen (z. B. Krampfadern, Lymphödem, Thrombose)?', 'Welche?', 'Gefässerkrankung', 1],
+    ['osteo', 'Osteoporose?', '', 'Osteoporose', 0],
+    ['krebs', 'Krebserkrankung?', 'Welche?', 'Krebserkrankung', 1],
+    ['schwanger', 'Sind Sie schwanger?', 'In welchem Monat?', 'Schwanger', 1],
+    ['allergie', 'Allergien oder Ekzeme (z. B. auf Öle, Paraffin, Duftstoffe)?', 'Welche?', 'Allergien/Ekzeme', 0],
+    ['diabetes', 'Diabetes?', '', 'Diabetes', 0],
+    ['herz', 'Herz-Kreislauf-Erkrankungen (z. B. Bypass, Herzschrittmacher)?', 'Welche?', 'Herz-Kreislauf', 1],
+    ['atem', 'Atemwegserkrankungen (z. B. chronische Bronchitis, Asthma)?', 'Welche?', 'Atemwege', 0],
+    ['infekt', 'Infektionen?', 'Welche?', 'Infektion', 1],
+    ['botox', 'Botox oder ähnliche Injektionen?', 'Seit wann?', 'Botox/Injektionen', 0],
+    ['nerven', 'Nervenerkrankungen (z. B. Epilepsie)?', 'Welche?', 'Nervenerkrankung', 0],
+    ['angst', 'Angstzustände oder Platzangst?', 'Welche?', 'Angst/Platzangst', 0],
+    ['andere', 'Andere, oben nicht erwähnte Krankheiten oder Beschwerden?', 'Welche?', 'Weitere Beschwerden', 0],
+    ['arzt', 'Sind Sie in ärztlicher Behandlung?', 'Welche Behandlung?', 'In ärztlicher Behandlung', 0]
   ];
-  var CALL_FIRST = ['schwanger', 'thrombose', 'infekt', 'krebs', 'herz'];
+  // the answer that needs a detail / is worth flagging
+  var flagged = function (k, a) { return k === 'gesund' ? a === 'nein' : k === 'bp' ? (a === 'hoch' || a === 'tief') : a === 'ja'; };
   var D = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
   var DL = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
   var M = ['Jan.', 'Feb.', 'März', 'Apr.', 'Mai', 'Juni', 'Juli', 'Aug.', 'Sept.', 'Okt.', 'Nov.', 'Dez.'];
@@ -57,7 +67,7 @@
       '</select></div>' +
       '<div class="bk-step"><div class="bk-l">2 · Tag</div><div class="bk-days" id="bkDays" role="listbox" aria-label="Tag wählen"><div class="bk-wait">Freie Termine werden geladen …</div></div></div>' +
       '<div class="bk-step" id="bkTimesWrap" hidden><div class="bk-l">3 · Uhrzeit</div><div class="bk-times" id="bkTimes"></div>' +
-      '<div class="bk-hint">12–15 Uhr Early Booking · ab 16 Uhr +CHF 20</div></div>' +
+      '<div class="bk-hint">Ein Preis für jede Uhrzeit.</div></div>' +
       '<form class="bk-step" id="bkForm" hidden novalidate><div class="bk-l">4 · Ihre Angaben</div><div class="bk-sum" id="bkSum"></div>' +
       '<div class="bk-grid"><label>Vor- und Nachname<input class="bk-in" name="name" autocomplete="name" required></label>' +
       '<label>Telefon<input class="bk-in" name="phone" type="tel" autocomplete="tel" inputmode="tel"></label>' +
@@ -67,14 +77,16 @@
       '<label class="bk-radio"><input type="radio" name="first" value="nein"> Ja, ich war schon da</label>' +
       '<label class="bk-radio"><input type="radio" name="first" value="ja"> Nein, es ist mein erster Termin</label></fieldset>' +
       '<fieldset class="bk-health" id="bkHealth" hidden><legend class="bk-l">Gesundheitsfragebogen</legend>' +
-      '<p class="bk-small">Damit Daniela die Behandlung sicher auf Sie abstimmen kann. Bitte alles ankreuzen, was zutrifft.</p>' +
-      '<div class="bk-checks">' + HQ.map(function (q) {
-        return '<label class="bk-cb"><input type="checkbox" name="hq" value="' + q[0] + '"> <span>' + esc(q[1]) + '</span></label>';
+      '<p class="bk-small">Damit Daniela die Behandlung sicher auf Sie abstimmen kann. Bitte beantworten Sie jede Frage. Trifft nichts zu, können Sie mit dem Knopf alles auf «Nein» setzen und nur Abweichendes ändern.</p>' +
+      '<button type="button" class="bk-allno" id="bkAllNo">Alles Nein / normal ausfüllen</button>' +
+      '<div class="bk-qs">' + HQ.map(function (q) {
+        var opts = q[0] === 'bp' ? [['hoch', 'hoch'], ['normal', 'normal'], ['tief', 'tief']] : [['ja', 'Ja'], ['nein', 'Nein']];
+        return '<div class="bk-q" data-k="' + q[0] + '"><span class="bk-qt">' + esc(q[1]) + '</span><span class="bk-qa">' +
+          opts.map(function (o) { return '<label><input type="radio" name="hq_' + q[0] + '" value="' + o[0] + '"> ' + o[1] + '</label>'; }).join('') + '</span>' +
+          (q[2] ? '<input class="bk-in bk-qd" name="hqd_' + q[0] + '" maxlength="160" placeholder="' + esc(q[2]) + '" hidden>' : '') + '</div>';
       }).join('') + '</div>' +
-      '<label class="bk-allergy" id="bkAllergy" hidden>Welche Allergien?<input class="bk-in" name="allergy" maxlength="200" placeholder="z. B. Nüsse, Lavendel, Latex"></label>' +
-      '<label>Weitere Beschwerden oder Hinweise (optional)<input class="bk-in" name="other" maxlength="300" placeholder="z. B. Rückenschmerzen, Knieprothese"></label>' +
       '<div class="bk-warn" id="bkWarn" hidden>Danke für den Hinweis. Daniela meldet sich vor dem Termin kurz bei Ihnen, um die passende Behandlung zu besprechen.</div>' +
-      '<label class="bk-cb bk-consent"><input type="checkbox" name="consent"> <span>Ich willige ein, dass meine Gesundheitsangaben gespeichert und ausschliesslich von Daniela Pipos zur Planung meiner Behandlung verwendet werden. Meine Angaben sind vollständig; Änderungen teile ich vor der Behandlung mit. Die Einwilligung kann ich jederzeit widerrufen (<a href="datenschutz.html" target="_blank">Datenschutz</a>).</span></label>' +
+      '<label class="bk-cb bk-consent"><input type="checkbox" name="consent"> <span>Ich bestätige, dass meine Angaben nach bestem Wissen richtig sind, und teile Änderungen meines Gesundheitszustands vor der Behandlung mit. Wünsche ich eine Behandlung trotz gesundheitlicher Bedenken, geschieht dies in eigener Verantwortung. Ich willige ein, dass meine Gesundheitsangaben gespeichert und vertraulich, ausschliesslich von Daniela Pipos für meine Behandlung verwendet werden. Die Einwilligung kann ich jederzeit widerrufen (<a href="datenschutz.html" target="_blank">Datenschutz</a>).</span></label>' +
       '</fieldset>' +
       '<label class="bk-hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>' +
       '<div class="bk-msg" id="bkMsg" role="alert"></div>' +
@@ -82,16 +94,22 @@
       '<p class="bk-small">Kostenlose Absage bis 24 Stunden vorher. Ihre Angaben werden nur für Ihren Termin verwendet.</p></form>';
     $('#bkT').onchange = function () { st.t = this.value; st.date = ''; st.time = ''; load(); };
     $('#bkForm').onsubmit = submit;
+    $('#bkAllNo').onclick = function () {
+      var f = $('#bkForm');
+      HQ.forEach(function (q) {
+        if (f.querySelector('input[name=hq_' + q[0] + ']:checked')) return;
+        var v = q[0] === 'gesund' ? 'ja' : q[0] === 'bp' ? 'normal' : 'nein';
+        f.querySelector('input[name=hq_' + q[0] + '][value=' + v + ']').checked = true;
+      });
+    };
     $('#bkForm').addEventListener('change', function (e) {
       var f = $('#bkForm');
       if (e.target.name === 'first') $('#bkHealth').hidden = e.target.value !== 'ja';
-      if (e.target.name === 'hq') {
-        var boxes = Array.prototype.slice.call(f.querySelectorAll('input[name=hq]'));
-        if (e.target.value === 'keine' && e.target.checked) boxes.forEach(function (b) { if (b.value !== 'keine') b.checked = false; });
-        if (e.target.value !== 'keine' && e.target.checked) boxes.forEach(function (b) { if (b.value === 'keine') b.checked = false; });
-        var on = boxes.filter(function (b) { return b.checked; }).map(function (b) { return b.value; });
-        $('#bkAllergy').hidden = on.indexOf('allergie') < 0;
-        $('#bkWarn').hidden = !on.some(function (v) { return CALL_FIRST.indexOf(v) >= 0; });
+      if (/^hq_/.test(e.target.name)) {
+        var k = e.target.name.slice(3), d = f.querySelector('[name=hqd_' + k + ']');
+        if (d) d.hidden = !flagged(k, e.target.value);
+        var call = HQ.some(function (q) { var r = f.querySelector('input[name=hq_' + q[0] + ']:checked'); return q[4] && r && flagged(q[0], r.value); });
+        $('#bkWarn').hidden = !call;
       }
     });
   }
@@ -148,11 +166,16 @@
     if (!first) { msg.textContent = 'Bitte angeben, ob Sie schon bei Die Apfel waren.'; f.querySelector('input[name=first]').focus(); return; }
     var health = null;
     if (first.value === 'ja') {
-      var on = Array.prototype.slice.call(f.querySelectorAll('input[name=hq]:checked')).map(function (b) { return b.value; });
-      if (!on.length) { msg.textContent = 'Bitte füllen Sie den Gesundheitsfragebogen aus (oder «Nichts davon trifft zu»).'; f.querySelector('input[name=hq]').focus(); return; }
+      var answers = [], missing = null;
+      HQ.forEach(function (q) {
+        var r = f.querySelector('input[name=hq_' + q[0] + ']:checked');
+        if (!r) { if (!missing) missing = q; return; }
+        var d = f.querySelector('[name=hqd_' + q[0] + ']');
+        answers.push({ k: q[0], s: q[3], a: r.value, d: d && !d.hidden ? d.value.trim() : '' });
+      });
+      if (missing) { msg.textContent = 'Bitte beantworten Sie alle Fragen im Gesundheitsfragebogen (offen: «' + missing[1] + '»).'; f.querySelector('input[name=hq_' + missing[0] + ']').focus(); return; }
       if (!f.elements.consent.checked) { msg.textContent = 'Bitte bestätigen Sie die Einwilligung zum Fragebogen.'; f.elements.consent.focus(); return; }
-      health = { items: on.filter(function (x) { return x !== 'keine'; }).map(function (x) { return HQ.filter(function (q) { return q[0] === x; })[0][1]; }),
-        none: on.indexOf('keine') >= 0, allergy: v('allergy'), other: v('other'), consent: true };
+      health = { answers: answers, consent: true };
     }
     msg.textContent = ''; var go = $('#bkGo'); go.disabled = true; go.textContent = 'Wird gebucht …';
     fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },

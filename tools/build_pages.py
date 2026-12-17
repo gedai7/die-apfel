@@ -86,7 +86,7 @@ def treatment(t):
     book = lambda tid: '../index.html?t=%s#buchen' % tid
     opts = ''.join(
         f'<div class="tp-opt"><div><div class="tp-dur">{e(d)}</div><div class="tp-price gold-t">CHF {p}</div>'
-        f'<div class="tp-eve">ab 16 Uhr CHF {p + 20}</div></div>'
+        '</div>'
         f'<a href="{book(tid)}" class="btn-gold tp-btn">Termin buchen</a></div>'
         for (d, p), tid in zip(t['options'], t['ids']))
     bens = ''.join(f'<div class="tp-ben"><h3>{e(h)}</h3><p>{e(x)}</p></div>' for h, x in t['benefits'])
@@ -106,7 +106,7 @@ def treatment(t):
 <h1 style="margin: 0; {H2}; font-size: clamp(36px, 5vw, 60px); line-height: 1.1">{e(t["name"])}</h1>
 <p class="tp-lead">{e(t["lead"])}</p>
 <div class="tp-opts">{opts}</div>
-<p class="tp-small">12–15 Uhr Early Booking zum angegebenen Preis · Termine ab 16 Uhr +CHF 20 · Lieber telefonisch? <a href="tel:+41762578282">+41 76 257 82 82</a></p>
+<p class="tp-small">Termine Mo, Di, Do, Fr 12–19 Uhr · gleicher Preis zu jeder Uhrzeit · Lieber telefonisch? <a href="tel:+41762578282">+41 76 257 82 82</a></p>
 </div>
 <img class="tp-img" src="../assets/img/{t["img"]}" alt="{e(t["name"])}">
 </section>
